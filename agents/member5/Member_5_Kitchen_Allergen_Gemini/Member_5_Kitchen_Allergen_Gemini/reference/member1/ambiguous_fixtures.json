@@ -1,0 +1,7 @@
+[
+  {"input": "natural flavor", "retry": "natural flavor", "expected_after_retry": "AMBIGUOUS"},
+  {"input": "flour", "retry": "wheat flour", "expected_after_retry": "FOUND"},
+  {"input": "oil", "retry": "olive oil", "expected_after_retry": "NONE"},
+  {"input": "sauce", "retry": "soy sauce", "expected_after_retry": "FOUND"},
+  {"input": "spices", "retry": "cumin", "expected_after_retry": "NONE"}
+]

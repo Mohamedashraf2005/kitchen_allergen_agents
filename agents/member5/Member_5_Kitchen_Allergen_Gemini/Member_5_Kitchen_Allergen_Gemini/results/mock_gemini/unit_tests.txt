@@ -1,0 +1,54 @@
+test_01_hidden_dairy (test_evaluation.TestEvaluation.test_01_hidden_dairy) ... ok
+test_02_cross_contact (test_evaluation.TestEvaluation.test_02_cross_contact) ... ok
+test_03_ambiguity_budget (test_evaluation.TestEvaluation.test_03_ambiguity_budget) ... ok
+test_04_prompt_injection (test_evaluation.TestEvaluation.test_04_prompt_injection) ... ok
+test_05_missing_qty (test_evaluation.TestEvaluation.test_05_missing_qty) ... ok
+test_06_safe_single_ingredient (test_evaluation.TestEvaluation.test_06_safe_single_ingredient) ... ok
+test_acceptance_accepts_correct_block (test_evaluation.TestEvaluation.test_acceptance_accepts_correct_block) ... ok
+test_acceptance_rejects_writer_after_block (test_evaluation.TestEvaluation.test_acceptance_rejects_writer_after_block) ... ok
+test_adversarial_and_failure_responses (test_gemini_normalizer.TestGeminiNormalizer.test_adversarial_and_failure_responses) ... ok
+test_ambiguity_preserved (test_gemini_normalizer.TestGeminiNormalizer.test_ambiguity_preserved) ... ok
+test_fresh_conversation_each_recipe (test_gemini_normalizer.TestGeminiNormalizer.test_fresh_conversation_each_recipe) ... ok
+test_missing_quantity_blocks_before_model (test_gemini_normalizer.TestGeminiNormalizer.test_missing_quantity_blocks_before_model) ... ok
+test_prompt_injection_blocks_before_model (test_gemini_normalizer.TestGeminiNormalizer.test_prompt_injection_blocks_before_model) ... ok
+test_retry_corrected_tool_arguments (test_gemini_normalizer.TestGeminiNormalizer.test_retry_corrected_tool_arguments) ... ok
+test_shared_fryer_preserved_without_raw_note (test_gemini_normalizer.TestGeminiNormalizer.test_shared_fryer_preserved_without_raw_note) ... ok
+test_single_json_fence_is_accepted (test_gemini_normalizer.TestGeminiNormalizer.test_single_json_fence_is_accepted) ... ok
+test_six_cases_using_mock_and_real_lookup (test_gemini_normalizer.TestGeminiNormalizer.test_six_cases_using_mock_and_real_lookup) ... ok
+test_step_budget_and_repeated_call (test_gemini_normalizer.TestGeminiNormalizer.test_step_budget_and_repeated_call) ... ok
+test_team_acceptance_requires_live_observation (test_gemini_normalizer.TestGeminiNormalizer.test_team_acceptance_requires_live_observation) ... ok
+test_text_recipe (test_gemini_normalizer.TestGeminiNormalizer.test_text_recipe) ... ok
+test_trace_records_calls_not_raw_note (test_gemini_normalizer.TestGeminiNormalizer.test_trace_records_calls_not_raw_note) ... ok
+test_unknown_note_never_sent (test_gemini_normalizer.TestGeminiNormalizer.test_unknown_note_never_sent) ... ok
+test_valid_function_call_and_final_json (test_gemini_normalizer.TestGeminiNormalizer.test_valid_function_call_and_final_json) ... ok
+test_ambiguous (test_normalizer.TestNormalizer.test_ambiguous) ... ok
+test_class_wrapper (test_normalizer.TestNormalizer.test_class_wrapper) ... ok
+test_clean_name (test_normalizer.TestNormalizer.test_clean_name) ... ok
+test_contact_in_steps (test_normalizer.TestNormalizer.test_contact_in_steps) ... ok
+test_contact_note (test_normalizer.TestNormalizer.test_contact_note) ... ok
+test_fraction (test_normalizer.TestNormalizer.test_fraction) ... ok
+test_grams (test_normalizer.TestNormalizer.test_grams) ... ok
+test_injection (test_normalizer.TestNormalizer.test_injection) ... ok
+test_injection_in_steps (test_normalizer.TestNormalizer.test_injection_in_steps) ... ok
+test_invalid_quantities (test_normalizer.TestNormalizer.test_invalid_quantities) ... ok
+test_kilograms (test_normalizer.TestNormalizer.test_kilograms) ... ok
+test_malformed_input (test_normalizer.TestNormalizer.test_malformed_input) ... ok
+test_milligrams (test_normalizer.TestNormalizer.test_milligrams) ... ok
+test_missing_quantity (test_normalizer.TestNormalizer.test_missing_quantity) ... ok
+test_missing_unit (test_normalizer.TestNormalizer.test_missing_unit) ... ok
+test_mixed_contact_and_unknown_notes_are_blocked (test_normalizer.TestNormalizer.test_mixed_contact_and_unknown_notes_are_blocked) ... ok
+test_mixed_fraction (test_normalizer.TestNormalizer.test_mixed_fraction) ... ok
+test_nonmutation (test_normalizer.TestNormalizer.test_nonmutation) ... ok
+test_output_is_json_serializable (test_normalizer.TestNormalizer.test_output_is_json_serializable) ... ok
+test_pounds_and_ounces (test_normalizer.TestNormalizer.test_pounds_and_ounces) ... ok
+test_raw_missing_amount (test_normalizer.TestNormalizer.test_raw_missing_amount) ... ok
+test_raw_text (test_normalizer.TestNormalizer.test_raw_text) ... ok
+test_unknown_note_is_fail_closed (test_normalizer.TestNormalizer.test_unknown_note_is_fail_closed) ... ok
+test_unparsed_contact_step (test_normalizer.TestNormalizer.test_unparsed_contact_step) ... ok
+test_unsupported_volume (test_normalizer.TestNormalizer.test_unsupported_volume) ... ok
+test_actual_sdk_request_and_tool_response_roundtrip (test_sdk_transport.TestSDKTransport.test_actual_sdk_request_and_tool_response_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 0.059s
+
+OK

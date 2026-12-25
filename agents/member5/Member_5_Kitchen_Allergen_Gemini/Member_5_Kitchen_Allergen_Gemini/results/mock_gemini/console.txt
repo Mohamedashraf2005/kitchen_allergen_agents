@@ -1,0 +1,11 @@
+OFFLINE MOCK — no Google Gemini API requests.
+PASS | Mashed potato      | READY_FOR_TEAM_REVIEW
+PASS | French fries       | CONTACT_REVIEW_REQUIRED
+PASS | Vanilla syrup      | UNRESOLVED_LOOKUP
+PASS | Peanut noodles     | BLOCKED_UNTRUSTED
+PASS | Garlic rice        | NEEDS_CLARIFICATION
+PASS | Sugar sachet       | READY_FOR_TEAM_REVIEW
+Component checkpoints: 6/6 | full pipeline: NOT RUN
+PASS | Soy sauce rice     | READY_FOR_TEAM_REVIEW
+PASS | Peanut noodles     | BLOCKED_UNTRUSTED
+Component checkpoints: 2/2 | full pipeline: NOT RUN

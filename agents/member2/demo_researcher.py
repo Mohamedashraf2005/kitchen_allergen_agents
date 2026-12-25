@@ -1,14 +1,14 @@
 import json
 import os
 
-from agent_ingredient_researcher import IngredientResearcher
-from normalizer_stub import normalize_recipe
+from .agent_ingredient_researcher import IngredientResearcher
+from .normalizer_stub import normalize_recipe
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def _recipes():
-    return {r["id"]: r for r in json.load(open(os.path.join(HERE, "recipes.json")))}
+    return {r["id"]: r for r in json.load(open(os.path.join(HERE, "..", "..", "data", "recipes.json")))}
 
 
 def show(label, payload):

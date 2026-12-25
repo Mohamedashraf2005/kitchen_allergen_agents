@@ -40,10 +40,10 @@ Each Gemini normalization run is limited to four model requests and two tool-cal
 ## Actual full-system acceptance
 
 ```powershell
-python -m scripts.run_system_tests --adapter team_adapter:run
+python -m agents.member_5.scripts.run_system_tests --adapter team_adapter:run
 ```
 
-The adapter is not supplied because the production signatures of Members 2, 3 and 4 are unknown. Implement team_adapter.py after those files arrive. Execute the actual team pipeline and map its trace/return values to:
+Run from the repository root with GEMINI_API_KEY configured. The root team_adapter.py maps the real pipeline output to these fields.
 - stages (ordered agent names: RecipeNormalizer, IngredientResearcher, CrossContactReviewer, LabelWriter)
 - normalizer_status
 - allergens, contact_allergens (lists)

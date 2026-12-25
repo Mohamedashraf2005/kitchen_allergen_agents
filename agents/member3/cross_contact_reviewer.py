@@ -29,9 +29,9 @@ import json
 import re
 from pathlib import Path
 
-from lookup import lookup_allergen
+from tools.lookup import lookup_allergen, match_terms
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[2] / "data"
 TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))
 
 # Phrases that mean allergens can reach the dish from shared equipment.
@@ -46,18 +46,10 @@ RISK_PHRASES = [
     if term not in ADVISORY_MARKERS
 ]
 
-# Ingredient words that name an allergen outright (not ambiguous, not safe).
-ALLERGEN_TERMS = {
-    term: group
-    for group in TERMS
-    if "allergen" in group and group.get("status") not in ("ambiguous", "safe", "cross_contact")
-    for term in group["terms"]
-}
-
 # "nut-free" and friends: the claim word -> the allergens it promises are absent.
 # FDA D.13: a product may not claim to be free of an allergen it actually contains.
 FREE_CLAIM_ALLERGENS = {
-    "milk": ["milk"], "dairy": ["milk"], "lactose": ["milk"],
+    "peanut": ["peanuts"], "milk": ["milk"], "dairy": ["milk"], "lactose": ["milk"],
     "egg": ["eggs"], "fish": ["fish"], "shellfish": ["crustacean shellfish"],
     "nut": ["tree nuts", "peanuts"], "gluten": ["wheat"], "wheat": ["wheat"],
     "soy": ["soy"], "soya": ["soy"], "sesame": ["sesame"],
@@ -88,14 +80,8 @@ def _names_allergen(ingredient_name, allergen):
 
 def _allergens_in(text):
     """Allergens named outright in a piece of free text (steps or notes)."""
-    text = " " + re.sub(r"[^a-z]+", " ", text.lower()) + " "
-    found = set()
-    # Longest term first so "coconut milk" is not read as "milk".
-    for term in sorted(ALLERGEN_TERMS, key=len, reverse=True):
-        if re.search(rf"\b{term}(?:es|s)?\b", text):
-            found.add(ALLERGEN_TERMS[term]["allergen"])
-    return found
-
+    hits, _ = match_terms(re.sub(r"\b[a-z]+[- ]free\b", " ", text, flags=re.I))
+    return {g["allergen"] for _, g in hits if "allergen" in g}
 
 def _sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.?!])\s+", text) if s.strip()]
@@ -105,7 +91,7 @@ def _problem(kind, where, detail, evidence=""):
     return {"type": kind, "where": where, "detail": detail, "evidence": evidence}
 
 
-def review_recipe(recipe):
+def review_recipe(recipe, findings=None):
     """Run both checks on one recipe and return the review record.
 
     Accepts the raw recipes.json shape (name, ingredients, steps, notes) and the
@@ -121,11 +107,18 @@ def review_recipe(recipe):
     has_advisory = False
 
     # --- 1. Ingredients -----------------------------------------------------
-    for ingredient in recipe.get("ingredients", []):
+    for i, ingredient in enumerate(recipe.get("ingredients", [])):
         ingredient_name = ingredient["name"]
-        status, fields = _split_answer(lookup_allergen(ingredient_name))
+        if findings is None:  # Standalone component tests
+            raw = lookup_allergen(ingredient_name)
+            status, fields = _split_answer(raw)
+            evidence = raw.splitlines()[1:]
+        else:
+            fields = findings[i]
+            if fields["ingredient"] != ingredient_name:
+                raise ValueError("Research order differs from normalized ingredients")
+            status, evidence = fields["status"], fields["evidence"]
         found = fields.get("allergens", [])
-        evidence = lookup_allergen(ingredient_name).splitlines()[1:]
 
         if status in ("FOUND", "NONE"):
             for allergen in found:
@@ -153,6 +146,13 @@ def review_recipe(recipe):
                 "MISSING_QUANTITY", ingredient_name,
                 f'"{ingredient_name}" has no quantity, so its weight is unknown '
                 f'(the RecipeNormalizer flags this; it is not estimated here).'))
+
+    # The Normalizer quarantines free text. Read only its structured facts.
+    for contact in recipe.get("cross_contact", []):
+        names = sorted(_allergens_in(contact["ingredient"])) or ["unclear"]
+        cross_contact.append({**contact, "allergens": names, "where": "normalized contact"})
+        for allergen in names:
+            advisory.setdefault(allergen, set()).add(contact["equipment"])
 
     # --- 2. Steps and notes -------------------------------------------------
     texts = [("step", step) for step in recipe.get("steps", [])]
@@ -199,9 +199,8 @@ def review_recipe(recipe):
     if advisory and not has_advisory:
         problems.append(_problem(
             "MISSING_WARNING", "steps/notes",
-            f'cross-contact risk from {", ".join(sorted(advisory))} with no "may contain" '
-            f'statement; either add the advisory line or remove the shared equipment '
-            f'(FDA D.11, D.15).'))
+            f'Shared equipment could introduce {", ".join(sorted(advisory))}. '
+            'Have a human reviewer verify the controls and any advisory wording.'))
 
     verdict = "PROBLEMS" if problems else "SAFE"
     return {
@@ -225,6 +224,15 @@ def label_gate(result):
         return True, f'{result["recipe"]}: SAFE - label may be written'
     reasons = "; ".join(f'{p["type"]} ({p["where"]})' for p in result["problems"])
     return False, f'{result["recipe"]}: blocked - {reasons}'
+
+
+class CrossContactReviewer:
+    def run(self, record, research, *, max_steps=8):
+        if max_steps < 1 or len(research["ingredient_risks"]) != len(record["ingredients"]):
+            raise ValueError("Incomplete research or invalid review budget")
+        result = review_recipe(record, research["ingredient_risks"])
+        result["status"] = result["verdict"]
+        return result
 
 
 def main():

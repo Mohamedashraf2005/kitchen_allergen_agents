@@ -2,12 +2,20 @@ import json
 import unittest
 from pathlib import Path
 import tempfile
-from agents.gemini_recipe_normalizer import GeminiRecipeNormalizer
-from scripts.evaluate import ROOT, evaluate_case, check_expected
-from scripts.demo import GOOD
-from scripts.run_system_tests import assert_contract
-from scripts.trace import TraceRecorder
-from tests.scripted_backend import ScriptedBackend
+if (__package__ or "").startswith("agents.member_5."):
+    from ..agents.gemini_recipe_normalizer import GeminiRecipeNormalizer
+    from ..scripts.evaluate import ROOT, evaluate_case, check_expected
+    from ..scripts.demo import GOOD
+    from ..scripts.run_system_tests import assert_contract
+    from ..scripts.trace import TraceRecorder
+    from ..tests.scripted_backend import ScriptedBackend
+else:
+    from agents.gemini_recipe_normalizer import GeminiRecipeNormalizer
+    from scripts.evaluate import ROOT, evaluate_case, check_expected
+    from scripts.demo import GOOD
+    from scripts.run_system_tests import assert_contract
+    from scripts.trace import TraceRecorder
+    from tests.scripted_backend import ScriptedBackend
 
 CASES = {r["id"]: r for r in json.loads((ROOT / "fixtures" / "recipes.json").read_text(encoding="utf-8"))}
 

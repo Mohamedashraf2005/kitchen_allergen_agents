@@ -6,9 +6,13 @@ Writer; it provides evidence to be checked against the full team's pipeline.
 from pathlib import Path
 import json
 import re
-from agents.recipe_normalizer import normalize_recipe
-from reference.member1.lookup import lookup_allergen
-from scripts.trace import TraceRecorder
+if (__package__ or "").startswith("agents.member_5."):
+    from ..agents.recipe_normalizer import normalize_recipe
+    from ..reference.member1.lookup import lookup_allergen
+else:
+    from agents.recipe_normalizer import normalize_recipe
+    from reference.member1.lookup import lookup_allergen
+from .trace import TraceRecorder
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOKUP_LINE = re.compile(r"^(\w+) \| allergens: (.*?) \| declare: (.*?) \| unrecognized: ")

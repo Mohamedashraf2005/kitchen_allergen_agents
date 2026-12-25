@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import re
 from copy import deepcopy
-from agents.agent import Agent, MAX_TOOL_OUTPUT
-from agents.recipe_normalizer import normalize_recipe, _parse_text
+from .agent import Agent, MAX_TOOL_OUTPUT
+from .recipe_normalizer import normalize_recipe, _parse_text
 
 SYSTEM_PROMPT = """You are RecipeNormalizer, the first agent in a fixed recipe pipeline.
 Your only job is to extract the supplied recipe data into a normalized JSON record.

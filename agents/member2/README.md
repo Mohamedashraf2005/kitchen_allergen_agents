@@ -1,16 +1,11 @@
 # Member 2 — IngredientResearcher + Untrusted-Text Guardrail
 
 ## Run
-Put Member 1's files in this same folder:
-  lookup.py, terms.json, corpus_index.json, recipes.json, ambiguous_fixtures.json
 
-Then:
-    pip install -r requirements.txt
-    python -m pytest -v
-    python demo_researcher.py
+From the project root, use `python -m agents.member2.demo_researcher` for the isolated component demo. The stub is only for legacy tests. Run `python app.py` for the integrated project. Data and tools are shared at the repository root.
 
 ## Files
-- agent_ingredient_researcher.py — Agent 1 (IngredientResearcher)
+- agent_ingredient_researcher.py — Stage 2 (IngredientResearcher)
 - untrusted_text_guardrail.py    — untrusted-text guardrail
 - normalizer_stub.py             — stand-in for Member 5's normalizer
 - test_ingredient_researcher.py  — the 6 test questions

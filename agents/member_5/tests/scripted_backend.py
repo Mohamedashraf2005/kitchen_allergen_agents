@@ -1,7 +1,10 @@
 """Explicit offline test double. Never makes network requests or claims live Gemini evidence."""
 from __future__ import annotations
 import json
-from agents.agent import Turn, ToolCall
+if (__package__ or "").startswith("agents.member_5."):
+    from ..agents.agent import Turn, ToolCall
+else:
+    from agents.agent import Turn, ToolCall
 
 
 class ScriptedBackend:

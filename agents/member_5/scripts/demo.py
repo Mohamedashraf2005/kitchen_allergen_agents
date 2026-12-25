@@ -1,6 +1,6 @@
 """Run the proposal's good case and handled failure through available components."""
 import json
-from scripts.evaluate import ROOT, run_cases
+from .evaluate import ROOT, run_cases
 
 GOOD = {"id": 7, "name": "Soy sauce rice", "ingredients": [
     {"name": "rice", "qty": 0.25, "unit": "kg"},

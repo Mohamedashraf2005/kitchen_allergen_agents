@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
-from lookup import lookup_allergen, CHUNKS, INDEX
+if __package__:
+    from .lookup import lookup_allergen, CHUNKS, INDEX
+else:
+    from lookup import lookup_allergen, CHUNKS, INDEX
 
 CASES = {
     "butter": ("FOUND", "milk", "milk"),

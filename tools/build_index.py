@@ -4,12 +4,12 @@ import re
 from pathlib import Path
 from pypdf import PdfReader
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[1] / "data"
 
 
 def build():
     lines = []
-    for page_no, page in enumerate(PdfReader(HERE / "fda_guidance.pdf").pages, 1):
+    for page_no, page in enumerate(PdfReader(HERE / "raw" / "FDA_Guidance_AllergenLabeling_QA.pdf").pages, 1):
         for line in page.extract_text().split("\n"):
             line = line.strip()
             if line and line != "Contains Nonbinding Recommendations" and not line.isdigit():
@@ -30,7 +30,8 @@ def build():
     for chunk in chunks:
         chunk["text"] = re.sub(r"\s+", " ", chunk["text"])
 
-    (HERE / "corpus_index.json").write_text(json.dumps(chunks, indent=1, ensure_ascii=False), encoding="utf-8")
+    (HERE / "corpus").mkdir(exist_ok=True)
+    (HERE / "corpus" / "corpus_index.json").write_text(json.dumps(chunks, indent=1, ensure_ascii=False), encoding="utf-8")
     return chunks
 
 

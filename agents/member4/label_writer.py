@@ -3,7 +3,7 @@
 Creates a consumer-facing draft only after the review gate has passed.
 It formats approved findings; it does not independently infer allergens.
 """
-from typing import Any
+
 
 
 class LabelWriter:
@@ -22,7 +22,12 @@ class LabelWriter:
         if not isinstance(research_result, dict) or not isinstance(review_result, dict):
             raise TypeError("Research and review results must be dictionaries.")
 
-        if str(review_result.get("status", "")).upper() != "SAFE":
+        if (review_result.get("status") != "SAFE" or review_result.get("verdict") != "SAFE"
+                or review_result.get("problems") != [] or review_result.get("warnings") != []
+                or review_result.get("advisory") != [] or review_result.get("cross_contact") != []
+                or normalized_record.get("cross_contact") or not normalized_record.get("ingredients")
+                or research_result.get("blocked") or research_result.get("injection_flags")
+                or research_result.get("ambiguous_lookups") or "confirmed_allergens" not in research_result):
             raise RuntimeError("LabelWriter blocked: reviewer status is not SAFE.")
 
         unresolved = []
@@ -43,7 +48,7 @@ class LabelWriter:
             ) + "."
         else:
             allergen_statement = (
-                "No allergens were identified in the approved review. "
+                "No listed allergens matched this dictionary. "
                 "Verify supplier specifications before use."
             )
 

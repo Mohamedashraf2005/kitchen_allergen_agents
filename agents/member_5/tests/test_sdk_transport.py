@@ -15,9 +15,14 @@ try:
 except ImportError:
     HAS_SDK = False
 
-from agents.agent import GoogleGeminiBackend
-from agents.gemini_recipe_normalizer import GeminiRecipeNormalizer
-from scripts.demo import GOOD
+if (__package__ or "").startswith("agents.member_5."):
+    from ..agents.agent import GoogleGeminiBackend
+    from ..agents.gemini_recipe_normalizer import GeminiRecipeNormalizer
+    from ..scripts.demo import GOOD
+else:
+    from agents.agent import GoogleGeminiBackend
+    from agents.gemini_recipe_normalizer import GeminiRecipeNormalizer
+    from scripts.demo import GOOD
 
 
 @unittest.skipUnless(HAS_SDK, "Install requirements.txt to run SDK transport tests")

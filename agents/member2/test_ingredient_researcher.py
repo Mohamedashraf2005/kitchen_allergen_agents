@@ -1,15 +1,12 @@
 import json
 import os
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-from agent_ingredient_researcher import IngredientResearcher
-from normalizer_stub import normalize_recipe
+from .agent_ingredient_researcher import IngredientResearcher
+from .normalizer_stub import normalize_recipe
 
 
 def _recipes():
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes.json")
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "recipes.json")
     return {r["id"]: r for r in json.load(open(p))}
 
 

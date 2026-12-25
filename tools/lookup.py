@@ -3,8 +3,8 @@ import json
 import re
 from pathlib import Path
 
-HERE = Path(__file__).parent
-CHUNKS = {c["id"]: c for c in json.loads((HERE / "corpus_index.json").read_text(encoding="utf-8"))}
+HERE = Path(__file__).resolve().parents[1] / "data"
+CHUNKS = {c["id"]: c for c in json.loads((HERE / "corpus" / "corpus_index.json").read_text(encoding="utf-8"))}
 FILLER = {"a", "an", "and", "or", "with", "of", "the", "in", "fresh", "chopped",
           "sliced", "diced", "ground", "whole", "raw", "cooked", "salted", "unsalted"}
 
@@ -22,7 +22,7 @@ def evidence(section, term, size=320):
     return f"[FDA {section}, p.{chunk['page']}] {' '.join(sentences[start:])[:size]}"
 
 
-def lookup_allergen(ingredient: str) -> str:
+def match_terms(ingredient: str):
     text = re.sub(r"[^a-z]+", " ", ingredient.lower())
     hits = []
     # Longest term first, so "peanut butter" is not read as dairy "butter"
@@ -31,6 +31,11 @@ def lookup_allergen(ingredient: str) -> str:
         if count:
             hits += [(term, group) for group in INDEX[term]]
 
+    return hits, text
+
+
+def lookup_allergen(ingredient: str) -> str:
+    hits, text = match_terms(ingredient)
     unknown = [w for w in text.split() if w not in FILLER]
     statuses = {g.get("status", "found") for _, g in hits}
     allergens = sorted({g["allergen"] for _, g in hits if "allergen" in g})

@@ -5,10 +5,10 @@ has to get right: the soy-sauce good case, an unknown ingredient, an allergen
 used in a step but missing from the ingredient list, and a cross-contact risk
 that already carries a "may contain" statement.
 
-Run with:  python3 test_cross_contact_reviewer.py
+Run with:  python -m agents.member3.test_cross_contact_reviewer
 """
 
-from cross_contact_reviewer import label_gate, review_recipe
+from .cross_contact_reviewer import label_gate, review_recipe
 
 
 def problems(result):

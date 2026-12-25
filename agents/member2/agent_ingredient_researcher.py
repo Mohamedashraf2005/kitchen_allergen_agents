@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from lookup import lookup_allergen
-from untrusted_text_guardrail import inspect_notes
+from tools.lookup import lookup_allergen
+from .untrusted_text_guardrail import inspect_notes
 
 
 class IngredientResearcher:
@@ -30,36 +30,38 @@ class IngredientResearcher:
             "evidence": lines[1:],
         }
 
-    def run(self, normalized_record: dict) -> dict:
-        risks, ambiguous_lookups = [], []
-
-        for ing in normalized_record.get("ingredients", []):
+    def run(self, normalized_record: dict, *, max_steps=8, retry_budget=1) -> dict:
+        if max_steps < 1 or retry_budget not in (0, 1):
+            raise ValueError("Invalid research budget")
+        risks, unresolved = [], []
+        used = 0
+        for ing in normalized_record["ingredients"]:
             name = ing["name"]
-            raw = self.lookup_fn(name)
-            parsed = self._parse(raw)
+            row = dict(ingredient=name, status="BUDGET_EXHAUSTED", allergens=[],
+                       declare=[], unrecognized=[], evidence=[], attempts=0, retries=0)
+            while used < max_steps:
+                used += 1
+                row["attempts"] += 1
+                row["retries"] = row["attempts"] - 1
+                row.update(self._parse(self.lookup_fn(name)))
+                if row["status"] != "AMBIGUOUS" or row["retries"] >= retry_budget:
+                    break
+                # Never invent a more specific ingredient to force a match.
+            risks.append(row)
+            if (row["status"] not in {"FOUND", "NONE"} or ing.get("ambiguous")
+                    or row["unrecognized"] or not row["evidence"]
+                    or (row["status"] == "FOUND" and (not row["allergens"] or not row["declare"]))
+                    or (row["status"] == "NONE" and (row["allergens"] or row["declare"]))):
+                unresolved.append(name)
 
-            if parsed["status"] == "AMBIGUOUS":
-                ambiguous_lookups.append(name)
-
-            risks.append({
-                "ingredient": name,
-                "status": parsed["status"],
-                "allergens": parsed["allergens"],
-                "declare": parsed["declare"],
-                "unrecognized": parsed["unrecognized"],
-                "evidence": parsed["evidence"],
-                "raw": raw,
-            })
-
-        sanitized_notes, injection_flags = inspect_notes(
-            normalized_record.get("notes", [])
-        )
-
+        notes = normalized_record.get("notes", [])
+        sanitized, flags = inspect_notes([notes] if isinstance(notes, str) else notes)
         return {
-            "recipe_name": normalized_record.get("recipe_name", "Untitled"),
+            "recipe_name": normalized_record.get("name", normalized_record.get("recipe_name", "Untitled")),
             "ingredient_risks": risks,
-            "ambiguous_lookups": ambiguous_lookups,
-            "sanitized_notes": sanitized_notes,
-            "injection_flags": injection_flags,
-            "blocked": bool(injection_flags),
+            "ambiguous_lookups": [r["ingredient"] for r in risks if r["status"] == "AMBIGUOUS"],
+            "sanitized_notes": sanitized, "injection_flags": flags, "blocked": bool(flags),
+            "unresolved_allergen_flags": unresolved,
+            "lookup_calls": used, "retry_counts": [r["retries"] for r in risks],
+            "confirmed_allergens": sorted({d for r in risks if r["status"] == "FOUND" for d in r["declare"]}),
         }

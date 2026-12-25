@@ -1,7 +1,10 @@
 import json
 from pathlib import Path
 import unittest
-from agents.recipe_normalizer import RecipeNormalizer, normalize_recipe
+if (__package__ or "").startswith("agents.member_5."):
+    from ..agents.recipe_normalizer import RecipeNormalizer, normalize_recipe
+else:
+    from agents.recipe_normalizer import RecipeNormalizer, normalize_recipe
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = {r["id"]: r for r in json.loads((ROOT/"fixtures"/"recipes.json").read_text(encoding="utf-8"))}

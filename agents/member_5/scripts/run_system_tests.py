@@ -1,6 +1,6 @@
 """Acceptance runner for the actual team pipeline, supplied through an adapter.
 
-Usage: python -m scripts.run_system_tests --adapter team_adapter:run
+Usage from the project root: python -m agents.member_5.scripts.run_system_tests --adapter team_adapter:run
 See docs/INTEGRATION.md for the observation contract. This script never
 substitutes mocks for the real team pipeline.
 """
@@ -9,8 +9,8 @@ import argparse
 import importlib
 import json
 from pathlib import Path
-from scripts.demo import GOOD
-from scripts.evaluate import ROOT
+from .demo import GOOD
+from .evaluate import ROOT
 
 
 def assert_contract(case, observed, require_live_gemini=False):

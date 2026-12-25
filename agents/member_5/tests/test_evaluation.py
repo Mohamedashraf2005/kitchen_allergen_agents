@@ -2,9 +2,14 @@ import json
 import tempfile
 from pathlib import Path
 import unittest
-from scripts.evaluate import ROOT, evaluate_case, check_expected
-from scripts.trace import TraceRecorder
-from scripts.run_system_tests import assert_contract
+if (__package__ or "").startswith("agents.member_5."):
+    from ..scripts.evaluate import ROOT, evaluate_case, check_expected
+    from ..scripts.trace import TraceRecorder
+    from ..scripts.run_system_tests import assert_contract
+else:
+    from scripts.evaluate import ROOT, evaluate_case, check_expected
+    from scripts.trace import TraceRecorder
+    from scripts.run_system_tests import assert_contract
 
 CASES={r["id"]:r for r in json.loads((ROOT/"fixtures"/"recipes.json").read_text(encoding="utf-8"))}
 

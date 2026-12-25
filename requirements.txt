@@ -1,1 +1,1 @@
-pypdf==7.4.2
+google-genai==2.34.0

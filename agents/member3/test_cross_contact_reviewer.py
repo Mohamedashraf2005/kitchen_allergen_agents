@@ -8,7 +8,7 @@ that already carries a "may contain" statement.
 Run with:  python3 test_cross_contact_reviewer.py
 """
 
-from cross_contact_reviewer import label_gate, review_recipe
+from agents.member3.cross_contact_reviewer import label_gate, review_recipe
 
 
 def problems(result):

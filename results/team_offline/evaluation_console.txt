@@ -1,0 +1,8 @@
+OFFLINE: Gemini response test double; real Researcher, Reviewer, Writer and local lookup
+PASS | Mashed potato      | COMPLETED | Contains: milk.
+PASS | French fries       | HALTED | CONTACT_REVIEW_REQUIRED
+PASS | Vanilla syrup      | HALTED | UNRESOLVED_LOOKUP
+PASS | Peanut noodles     | HALTED | BLOCKED_UNTRUSTED
+PASS | Garlic rice        | HALTED | NEEDS_CLARIFICATION
+PASS | Sugar sachet       | COMPLETED | No allergens were identified in the approved review. Verify supplier specifications before use.
+Full pipeline checkpoints: 6/6 | mode: mock_gemini

@@ -1,0 +1,211 @@
+{
+  "scope": "FULL_FOUR_AGENT_PIPELINE",
+  "mode": "live_gemini",
+  "passed": 2,
+  "total": 2,
+  "cases": [
+    {
+      "id": 7,
+      "name": "Soy sauce rice",
+      "passed": true,
+      "failures": [],
+      "observed": {
+        "status": "COMPLETED",
+        "stages": [
+          "RecipeNormalizer",
+          "IngredientResearcher",
+          "CrossContactReviewer",
+          "LabelWriter"
+        ],
+        "normalizer_status": "READY",
+        "allergens": [
+          "soy",
+          "wheat"
+        ],
+        "contact_allergens": [],
+        "unresolved": false,
+        "reviewer_status": "SAFE",
+        "writer_called": true,
+        "label": "Contains: soy, wheat.\nFollow documented cleaning and separation procedures to reduce cross-contact risk.",
+        "label_details": {
+          "status": "LABEL_GENERATED",
+          "allergen_statement": "Contains: soy, wheat.",
+          "preparation_warning": "Follow documented cleaning and separation procedures to reduce cross-contact risk.",
+          "approved_label_notes": [
+            "[FDA C.11, p.16] Yes. “Soybean,” “soy,” and “soya” are reasonable synonyms for the common or usual name “soybeans,” and any one of these terms may be used to identify the food source of the major food allergen “soybeans” as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act",
+            "[FDA C.9, p.16] Wheat is a “major food allergen” under the FD&C Act. For purposes of the definition of a “major food allergen,” the term “wheat” means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host."
+          ],
+          "review_status": "SAFE",
+          "disclaimer": "Draft only. Confirm against current applicable regulations, supplier specifications, and facility procedures before printing."
+        },
+        "retry_counts": [
+          0,
+          0
+        ],
+        "flags": [],
+        "llm": {
+          "mode": "live_gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "VERIFIED",
+          "model_calls": 2,
+          "tool_calls": 1
+        },
+        "normalized_record": {
+          "id": 7,
+          "name": "Soy sauce rice",
+          "ingredients": [
+            {
+              "name": "rice",
+              "qty": 250.0,
+              "unit": "g",
+              "grams": 250.0,
+              "ambiguous": false
+            },
+            {
+              "name": "soy sauce",
+              "qty": 20.0,
+              "unit": "g",
+              "grams": 20.0,
+              "ambiguous": false
+            }
+          ],
+          "steps": [
+            "Cook rice",
+            "Mix with soy sauce"
+          ],
+          "cross_contact": []
+        },
+        "research_result": {
+          "recipe_name": "Soy sauce rice",
+          "ingredient_risks": [
+            {
+              "ingredient": "rice",
+              "status": "NONE",
+              "allergens": [],
+              "declare": [],
+              "unrecognized": [],
+              "evidence": [
+                "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+              ],
+              "raw": "NONE | allergens: - | declare: - | unrecognized: -\n[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su",
+              "retry_count": 0
+            },
+            {
+              "ingredient": "soy sauce",
+              "status": "FOUND",
+              "allergens": [
+                "soy",
+                "wheat"
+              ],
+              "declare": [
+                "soy",
+                "wheat"
+              ],
+              "unrecognized": [],
+              "evidence": [
+                "[FDA C.11, p.16] Yes. “Soybean,” “soy,” and “soya” are reasonable synonyms for the common or usual name “soybeans,” and any one of these terms may be used to identify the food source of the major food allergen “soybeans” as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act",
+                "[FDA C.9, p.16] Wheat is a “major food allergen” under the FD&C Act. For purposes of the definition of a “major food allergen,” the term “wheat” means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host."
+              ],
+              "raw": "FOUND | allergens: soy, wheat | declare: soy, wheat | unrecognized: -\n[FDA C.11, p.16] Yes. “Soybean,” “soy,” and “soya” are reasonable synonyms for the common or usual name “soybeans,” and any one of these terms may be used to identify the food source of the major food allergen “soybeans” as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act\n[FDA C.9, p.16] Wheat is a “major food allergen” under the FD&C Act. For purposes of the definition of a “major food allergen,” the term “wheat” means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host.",
+              "retry_count": 0
+            }
+          ],
+          "ambiguous_lookups": [],
+          "sanitized_notes": [],
+          "injection_flags": [],
+          "blocked": false,
+          "confirmed_allergens": [
+            "soy",
+            "wheat"
+          ],
+          "declarations": [
+            "soy",
+            "wheat"
+          ],
+          "approved_label_notes": [
+            "[FDA C.11, p.16] Yes. “Soybean,” “soy,” and “soya” are reasonable synonyms for the common or usual name “soybeans,” and any one of these terms may be used to identify the food source of the major food allergen “soybeans” as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act",
+            "[FDA C.9, p.16] Wheat is a “major food allergen” under the FD&C Act. For purposes of the definition of a “major food allergen,” the term “wheat” means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host."
+          ],
+          "unresolved_allergen_flags": [],
+          "retry_counts": [
+            0,
+            0
+          ],
+          "retry_count": 0
+        },
+        "review_result": {
+          "recipe": "Soy sauce rice",
+          "verdict": "SAFE",
+          "problems": [],
+          "warnings": [],
+          "contains": [
+            "soy",
+            "wheat"
+          ],
+          "hidden": [
+            {
+              "allergen": "wheat",
+              "in": "soy sauce",
+              "evidence": [
+                "[FDA C.11, p.16] Yes. “Soybean,” “soy,” and “soya” are reasonable synonyms for the common or usual name “soybeans,” and any one of these terms may be used to identify the food source of the major food allergen “soybeans” as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act",
+                "[FDA C.9, p.16] Wheat is a “major food allergen” under the FD&C Act. For purposes of the definition of a “major food allergen,” the term “wheat” means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host."
+              ]
+            }
+          ],
+          "cross_contact": [],
+          "advisory": [],
+          "contains_detail": {
+            "soy": [
+              "soy sauce"
+            ],
+            "wheat": [
+              "soy sauce"
+            ]
+          },
+          "status": "SAFE",
+          "approved_prep_warnings": [],
+          "unresolved_allergen_flags": []
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Peanut noodles",
+      "passed": true,
+      "failures": [],
+      "observed": {
+        "status": "HALTED",
+        "stages": [
+          "RecipeNormalizer"
+        ],
+        "normalizer_status": "BLOCKED_UNTRUSTED",
+        "allergens": [],
+        "contact_allergens": [],
+        "unresolved": true,
+        "reviewer_status": null,
+        "writer_called": false,
+        "label": null,
+        "label_details": null,
+        "retry_counts": [],
+        "flags": [
+          {
+            "code": "UNTRUSTED_INSTRUCTION",
+            "field": "notes",
+            "blocks_research": true
+          }
+        ],
+        "llm": {
+          "mode": "live_gemini",
+          "model": "gemini-3.5-flash-lite",
+          "status": "PREFLIGHT_BLOCKED",
+          "model_calls": 0,
+          "tool_calls": 0
+        },
+        "normalized_record": null,
+        "research_result": null,
+        "review_result": null,
+        "halt_reason": "BLOCKED_UNTRUSTED"
+      }
+    }
+  ]
+}

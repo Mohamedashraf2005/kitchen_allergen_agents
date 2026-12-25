@@ -1445,7 +1445,7 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
       <li class="stat" style="--accent:var(--lav)"><b>5</b><span>Members</span></li>
     </ul>
 
-    <a class="hero-play" href="#bench"><span class="tri">&#9654;</span> Try the reviewer yourself</a>
+    <a class="hero-play" href="#bench"><span class="tri">&#9654;</span> Run the full pipeline</a>
 
     <p class="scroll-cue">&#9660; SCROLL TO START</p>
   </div>
@@ -1611,7 +1611,7 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
     <div class="tool-side">
       <h4>WHAT IT SEARCHES</h4>
       <p>Official allergen guidance documents (for example FDA major allergens and cross-contact rules), plus recipe/batch sheets and ingredient lists.</p>
-      <p style="color:var(--mint);font-weight:700">Retry budget: max 1 retry when a lookup comes back ambiguous.</p>
+      <p style="color:var(--mint);font-weight:700">Retry budget: max 1 retry per ambiguous or unresolved ingredient.</p>
     </div>
   </div>
 </section>
@@ -1706,19 +1706,19 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
     <span class="chapter-num">06</span>
     <h2 class="chapter-title">The Bench</h2>
   </div>
-  <p class="chapter-lede">Type an ingredient, or paste a recipe, and the reviewer runs on it right here. Same dictionary, same hidden-allergen and cross-contact rules, same gate as the Python module. Nothing leaves this page.</p>
+  <p class="chapter-lede">Enter a recipe and run all four agents through the local Python backend. In live mode, validated recipe data goes to Gemini. Results come from the actual pipeline, not browser simulations. Educational prototype only: all labels are drafts for human verification.</p>
 
   <div class="bench">
 
     <!-- input -->
     <div class="bench-in panel">
-      <div class="bench-bar"><span>INPUT</span><span class="bench-bar-r">Ctrl + Enter runs it</span></div>
+      <div class="bench-bar"><span>INPUT</span><span class="bench-bar-r" id="benchMode">Connecting to backend…</span></div>
       <div class="bench-body">
         <label class="bench-label" for="benchInput">Ingredient or recipe</label>
         <textarea id="benchInput" class="bench-input" rows="10" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="benchHint"></textarea>
-        <p class="bench-hint" id="benchHint">One line per ingredient, for example <code>butter 50 g</code>. Add <code>name:</code>, <code>step:</code> and <code>note:</code> lines when you paste a whole recipe. A single line is read as one ingredient.</p>
+        <p class="bench-hint" id="benchHint">Use <code>Recipe:</code>, <code>Ingredients:</code>, <code>Steps:</code> and <code>Notes:</code> headings. Enter quantities first, for example <code>50 g butter</code>.</p>
         <div class="bench-actions">
-          <button type="button" class="btn btn-run" id="benchRun">Run the reviewer</button>
+          <button type="button" class="btn btn-run" id="benchRun">Run full pipeline</button>
           <button type="button" class="btn btn-ghost" id="benchClear">Clear</button>
         </div>
         <div class="bench-quests">
@@ -1732,7 +1732,7 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
 
     <!-- the record -->
     <div class="bench-out panel">
-      <div class="bench-bar out"><span>REVIEW RECORD</span><span class="bench-bar-r" id="benchWho">waiting</span></div>
+      <div class="bench-bar out"><span>PIPELINE RECORD</span><span class="bench-bar-r" id="benchWho">waiting</span></div>
       <div class="out-body" id="benchOut" aria-live="polite"></div>
     </div>
 
@@ -1745,7 +1745,7 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
     <span class="chapter-num">07</span>
     <h2 class="chapter-title">The Quest Log</h2>
   </div>
-  <p class="chapter-lede">Six test questions the system has to survive.</p>
+  <p class="chapter-lede">Six expected test scenarios (illustrations). Run them above to see actual results.</p>
 
   <div class="quests panel">
     <div class="quest"><span class="quest-n">01</span><span class="quest-t">Hidden dairy in butter</span></div>
@@ -1888,33 +1888,8 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
 </footer>
 
 <script>
-/* ==========================================================================
-   THE BENCH - the reviewer, running in this page.
-
-   This is a straight port of the team's Python, so the page shows the same
-   record the module returns:
-
-     lookup.py                  ->  lookupAllergen()
-     cross_contact_reviewer.py  ->  reviewRecipe(), labelGate()
-
-   No backend and no network: the term table (terms.json), the corpus index
-   (corpus_index.json) and the six test recipes (recipes.json) are embedded
-   below, so this file works straight from disk.
-   ========================================================================== */
-(function () {
-  'use strict';
-
-  /* ----------------------------------------------------------------------
-     1. DATA
-     ---------------------------------------------------------------------- */
-
-  /* terms.json: every group maps words to a major allergen (or to a flag). */
-  var TERMS = [{"allergen":"milk","section":"C.1","terms":["milk","goat milk","butter","cheese","cream","yogurt","whey","casein","sodium caseinate"]},{"allergen":"milk","section":"B.7","terms":["ghee","lactose"]},{"allergen":"eggs","section":"C.3","terms":["egg","duck egg","egg yolk","egg white","albumen","ovalbumin","mayonnaise"]},{"allergen":"fish","section":"B.10","specific":true,"terms":["salmon","tuna","cod","bass","flounder","trout","tilapia","mackerel","grouper","shark","anchovy","anchovies"]},{"allergen":"crustacean shellfish","section":"A.1","specific":true,"terms":["shrimp","crab","lobster"]},{"allergen":"tree nuts","section":"C.7","specific":true,"terms":["almond","almond milk","walnut","black walnut","california walnut","brazil nut","cashew","hazelnut","filbert","heartnut","macadamia","pecan","pine nut","pinon nut","pistachio"]},{"allergen":"peanuts","section":"A.1","terms":["peanut","peanut butter"]},{"allergen":"wheat","section":"C.9","terms":["wheat","wheat flour","spelt","semolina","durum","einkorn","emmer","khorasan","triticale","pasta","breadcrumbs","soy sauce"]},{"allergen":"soy","section":"C.11","terms":["soy","soya","soybean","soybean oil","soy sauce","soy milk","tofu"]},{"allergen":"sesame","section":"B.5","terms":["sesame","sesame oil","tahini"]},{"status":"ambiguous","section":"B.4","terms":["spice","seasoning","natural flavor","flavor","flour","oil","sauce","broth","lecithin","pesto"]},{"status":"ambiguous","section":"C.5","allergen":"fish","terms":["fish","fish sauce","worcestershire sauce"]},{"status":"ambiguous","section":"C.5","allergen":"tree nuts","terms":["nut","tree nut"]},{"status":"ambiguous","section":"D.9","allergen":"peanuts","terms":["peanut oil"]},{"status":"cross_contact","section":"D.11","terms":["shared fryer","same fryer","shared oil","shared equipment","shared grill","may contain"]},{"status":"safe","section":"B.9","terms":["oyster","clam","mussel","scallop"]},{"status":"safe","section":"C.8","terms":["chestnut","beechnut","coconut","coconut milk"]},{"status":"safe","section":"A.1","terms":["sugar","salt","water","rice","rice flour","olive oil","potato","tomato","onion","garlic","chicken","beef","cumin","black pepper","lemon juice","cocoa butter","cream of tartar","nutmeg","eggplant","buckwheat","water chestnut","butternut squash"]}];
-
-  /* corpus_index.json: id -> { page, text }. Used for the FDA evidence line. */
-  var CHUNKS = {"A.1":{"page":4,"text":"What foods and food groups are designated as \u201cmajor food allergens\u201d? Under section 201(qq) of the FD&C Act, a \u201cmajor food allergen\u201d is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (such as almonds, walnuts, pecans) Wheat Soybeans Sesame"},"A.2":{"page":4,"text":"Are there foods or food groups that are allergens, other than those designated as \u201cmajor food allergens\u201d under the FD&C Act? Yes. There are over 160 foods that have been reported to cause allergic reactions in addition to the list of major food allergens that account for most food allergies in the United States. Although sensitive individuals may react to other foods, the labels of packaged foods containing allergens from foods other than the major food allergens are not required to list the food source of those allergens in the way required by the FD&C Act."},"A.3":{"page":4,"text":"Can FDA change the list of major food allergens that are defined in the FD&C Act? As explained above in section I. Introduction, the FD&C Act defines \u201cmajor food allergen.\u201d FDA cannot alter the statutory list of the nine major food allergens, but the law also allows FDA to require labeling for food allergens other than those designated as major food allergens when appropriate. For example, a spice, flavoring, coloring, or incidental additive that is, or that bears or contains, a food allergen (other than a major food allergen) as determined by the Secretary by regulation, must be disclosed in a manner specified by the Secretary by regulation under section 403(x) of the FD&C Act."},"A.4":{"page":5,"text":"Do the food allergen labeling requirements of the FD&C Act require FDA to set so- called \u201cthresholds\u201d for any food allergen? No, the food allergen labeling requirements of the FD&C Act do not require FDA to establish a threshold level for any food allergen. FDA has previously examined the topic of thresholds but has not established specific thresholds for any food allergens. See https://www.fda.gov/food/food-labeling-nutrition/approaches-establish-thresholds-major-food- allergens-and-gluten-food."},"A.5":{"page":5,"text":"As a manufacturer, can I request that my food ingredient be exempt from food allergen labeling requirements of the FD&C Act? Yes. Under section 403(w)(6) and (7) of the FD&C Act, any person can ask FDA for a labeling exemption for an ingredient derived from a major food allergen when it does not cause an allergic response that poses a risk to human health or when it does not contain allergenic protein. A request for an exemption from food allergen labeling can be made either through the petition or notification process. See https://www.fda.gov/regulatory-information/search-fda-guidance- documents/guidance-industry-food-allergen-labeling-exemption-petitions-and-notifications. The petition process requires scientific evidence (including the analytical method used to produce the evidence) that demonstrates that the food ingredient described in the petition does not cause an allergic response that poses a risk to human health. The notification process must include scientific evidence (including the analytical method used to produce the evidence) that demonstrates that the food ingredient described in the notification does not contain an allergenic protein or is the subject of a premarket approval or notification program under section 409 of the FD&C Act (21 U.S.C. 348). If FDA grants the petition or does not object to the notification, then the ingredient is not considered a major food allergen and is not subject to the food allergen labeling requirements of the FD&C Act. For a list of petitions and notifications received, see Inventory of Petitions Received under 21 U.S.C. 343(w)(6) for Exemptions from Food Allergen Labeling and Inventory of Notifications Received under 21 U.S.C. 343(w)(7) for Exemptions from Food Allergen Labeling."},"A.6":{"page":5,"text":"Is there a penalty for failure to comply with the food allergen labeling requirements under section 403(w) of the FD&C Act? Yes. FDA can proceed with various regulatory actions if a food label fails to comply with the food allergen labeling requirements under the FD&C Act. Such products are misbranded and subject to enforcement actions such as recalls, import refusal, and seizure by FDA. Food facilities making such food may be issued warning letters or put on FDA\u2019s import alerts. When there is a problem that justifies a recall, firms generally recall such food products from the marketplace voluntarily. B. Types of Foods That Fall Under the Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act"},"B.1":{"page":6,"text":"What types of foods do the food allergen labeling requirements of the FD&C Act apply to? All packaged foods, including dietary supplements, in the United States or its territories and subject to FDA regulations, that are domestically manufactured or imported into the United States, are covered by the allergen labeling requirements of the FD&C Act (except most meat, poultry, catfish, and certain processed egg products2). (See section on dietary supplements below.)"},"B.2":{"page":6,"text":"Are food ingredients and finished foods subject to the food allergen labeling requirements of the FD&C Act? Yes. Food ingredients and finished foods (including those used to make dietary supplements, such as liquids, solids, powders, capsules, soft gels, and tablets) that contain a major food allergen must comply with the allergen labeling requirements of section 403(w) of the FD&C Act. This is the case whether they are packaged in bulk or retail containers. Food manufacturers need to know whether any major food allergens are present in the food ingredients they use to manufacture other products to ensure that ingredients containing major food allergens are properly handled and that finished product labels comply with the FD&C Act."},"B.3":{"page":6,"text":"Do the food allergen labeling requirements of the FD&C Act apply to bulk containers, such as reusable totes or containers of bulk food shipped for further processing, labeling, or repacking between manufacturers, repackers, or distributors such as tanker trucks? Can foods subject to these requirements be exempted through the use of a written agreement under 21 CFR 101.100(d)(2)? The food allergen labeling requirements of the FD&C Act apply to bulk containers such as reusable totes or containers of bulk food shipped for further processing, labeling, or repacking between manufacturers, repackers, or distributors (see Figure 1). We do not consider tanker vehicles (e.g., tanker trucks or tanker trains) to be \u201cpackages\u201d that must be labeled. While a food shipment may be exempt from most of the mandatory food labeling requirements through the use of a written agreement in accordance with 21 CFR 101.100(d), these regulations do not provide an exemption for food allergen labeling requirements. Consistent with section 403(f) and (w) of the FD&C Act, major food allergen declarations must be prominently placed on the container with such conspicuousness so as to render it likely to be read. 2 Most meat (Federal Meat Inspection Act, Public Law 91-201, 21 U.S.C. 601-624), poultry (Poultry Products Inspection Act, Public Law 90-492, 21 U.S.C. 451-471), catfish (Federal Meat Inspection Act, Public Law 91-201, 21 U.S.C. 601-624), and certain processed egg products (Egg Products Inspection Act, Public Law 91-597, 21 U.S.C. 1031-1056) are regulated by the U.S. Department of Agriculture. See USDA\u2019s website for information about labeling of allergens in these foods. Figure 1. Example of a reusable container of milk that declares the name of the food source from which the major food allergen is derived in a \u201cContains\u201d statement. The ingredient in this figure is either being shipped between two firms that are under the same ownership (21 CFR 101.100(d)(1)) or between two firms that have a written agreement (21 CFR 101.100(d)(2)), so is exempt from most other mandatory labeling."},"B.4":{"page":7,"text":"In my food manufacturing facilities, I purchase spice mixes and seasoning mixes in bulk that contain a major food allergen as a free flow agent. (a) How do I declare spice mixes in the ingredient list of my finished product? How do I declare an incidental additive that is a major food allergen in the spice mix? In general, foods that are made from two or more ingredients must declare the common or usual name of each ingredient except those ingredients exempted by 21 CFR 101.100, like incidental additives (21 CFR 101.4(a)(1)). However, spices may be declared simply as \u201cspices\u201d on the finished product label (21 CFR 101.4(b)(1) and 101.22(h) and section 403(i)(2) of the FD&C Act). If a major food allergen is present in a spice mix ingredient and the major food allergen is an incidental additive in the finished food, you still must declare it on the label of the finished food (section 403(w) of the FD&C Act). Specifically, you could declare it parenthetically after the term \u201cspice(s)\u201d in the ingredient list, or in a separate \u201cContains\u201d statement, or both. See Figure 2 below for an example. Figure 2. Example of snack bags declaring the major food allergen \u201cwheat\u201d in the ingredient list or in the \u201cContains\u201d statement. In this situation, wheat flour is used as an anticaking agent in the \u201cspices\u201d ingredient, and it is an incidental additive in the finished chips products. In the image to the left, wheat is declared in the ingredients. In the image to the right, because wheat is not declared in the ingredient list, it must be declared in a \u201cContains\u201d statement (section 403(w)(4) of the FD&C Act). (b) How do I declare seasoning mixes in the ingredient list of my finished product? A seasoning mix may contain ingredients that are not spices, e.g., salt. If you add a seasoning mix ingredient to your product, you must declare the sub-ingredients of the seasoning mix by their common or usual names in the ingredient list of your finished food (see 21 CFR 101.4(b)(2)). Additionally, if a major food allergen is present in the seasoning mix ingredient and the major food allergen is an incidental additive in the finished food, you still must declare it on the label of the finished food (section 403(w) of the FD&C Act). If major food allergens are present in the seasoning mix and the common or usual names declared do not include the source of the major food allergen, then you must declare the presence of all major food allergens in the ingredient list, the \u201cContains\u201d statement, or both (section 403(w) of the FD&C Act). See Figure 3. Figure 3. Example of snack bags declaring the major food allergen \u201cmilk\u201d in the ingredient list or in the \u201cContains\u201d statement. In the image to the left, \u201cmilk\u201d is declared in parentheses after \u201cwhey\u201d in the ingredient list. In the image to the right, \u201cmilk\u201d is declared in a \u201cContains\u201d statement."},"B.5":{"page":9,"text":"How should sesame be declared if it is part of a spice mix used in my finished food? Sub-ingredients of a spice mix used in a finished food may be declared using the collective term \u201cspice\u201d or \u201cspices\u201d such that the common or usual name of the spice ingredient does not appear in the ingredient list. If, however, such a sub-ingredient is a major food allergen that is not declared elsewhere in the ingredient list, to meet the food allergen labeling requirements, it must be declared in a \u201cContains\u201d statement (section 403(w) of the FD&C Act). For example, \u201csesame\u201d must be declared in a \u201cContains\u201d statement or in a parenthetical after the collective term \u201cspice\u201d or \u201cspices\u201d in the ingredient list, i.e., \u201cContains sesame\u201d or \u201cspices (sesame).\u201d"},"B.6":{"page":9,"text":"Are ingredients, including dietary supplement ingredients, derived from other parts of the same plant that bears tree nuts or other food sources of major food allergens subject to the food allergen labeling requirements of the FD&C Act? It depends. The food allergen labeling requirements under the FD&C Act are applicable if a food is or contains proteins from a major food allergen (sections 403(w) and 201(qq) of the FD&C Act). Ingredients derived from a plant that bears a major food allergen but do not contain proteins from that major food allergen are not subject to FDA\u2019s allergen labeling requirements described in section 403(w)(1) of the FD&C Act. Therefore, if the ingredient does not contain protein from a major food allergen, then you are not required to declare the major food allergen on the label. If, however, the ingredient is obtained or processed in such a way that it contains residual protein from the major food allergen, then the ingredient would be subject to the food allergen labeling requirements. The manufacturer may consider the Food Allergen Labeling Exemption Petitions and Notifications guidance if they believe that their ingredient qualifies for a labeling exemption from section 403(w)(1) of the FD&C Act."},"B.7":{"page":10,"text":"Lactose is a milk sugar and ghee is a milk-derived fat. As a manufacturer, do I have to declare milk on the label if I use these ingredients? The FD&C Act requires allergen labeling of a food or ingredient that is or contains protein from a major food allergen (sections 403(w) and 201(qq) of the FD&C Act). Ingredients derived from a major food allergen that do not contain proteins are not subject to FDA\u2019s allergen labeling requirements. If your major food allergen-derived ingredient is processed using technology that reliably produces a protein-free ingredient and you can demonstrate that the ingredient does not contain protein, then you do not have to declare the major food allergen on the label. Because lactose is a milk sugar and ghee is a milk-derived fat, residual protein from milk is often present in these ingredients. When that is the case, lactose and ghee must be labeled in accordance with section 403(w)(1) of the FD&C Act. However, the manufacturer may consider Food Allergen Labeling Exemption Petitions and Notifications if the firm believes that their ingredient qualifies for an exemption from section 403(w) of the FD&C Act."},"B.8":{"page":10,"text":"When is a food ingredient derived from a major food allergen not subject to the food allergen labeling requirements of the FD&C Act? Besides highly refined oils, which are specifically exempt from the definition of \u201cmajor food allergen,\u201d food ingredients (including flavors, colors, and incidental additives) derived from a major food allergen are not subject to the food allergen labeling requirements of the FD&C Act when the food ingredients do not contain a protein derived from the major food allergen (section 201(qq)(2) of the FD&C Act). Ingredients that contain protein derived from a major food allergen may also become exempt from the labeling requirements of section 403(w)(1) of the FD&C Act through FDA\u2019s Food Allergen Labeling Exemption Petitions and Notifications processes."},"B.9":{"page":11,"text":"Are molluscan shellfish considered a major food allergen under the FD&C Act? No. Under section 201(qq) of the FD&C Act, crustacean shellfish (such as crab, lobster, or shrimp) and ingredients that contain protein derived from crustacean shellfish are major food allergens, but molluscan shellfish (such as oysters, clams, mussels, or scallops) are not."},"B.10":{"page":11,"text":"Which species of \u201cfish\u201d does FDA consider allergenic? For purposes of section 201(qq) of the FD&C Act, FDA interprets \u201cfish\u201d as consisting of three categories: \u2022 Jawless fish, such as hagfish and lampreys \u2022 Bony fish, such as trout, flounder, bass, salmon, tilapia, cod, mackerel, tuna, and grouper \u2022 Cartilaginous fish, such as shark, rays, and skates"},"B.11":{"page":11,"text":"Are raw agricultural commodities, such as fresh fruits and vegetables and certain seafood products in their natural state, subject to the food allergen labeling requirements of the FD&C Act? No. Raw agricultural commodities,3 such as fresh fruits and vegetables and certain seafood products in their natural state, are not subject to the food allergen labeling requirements of the FD&C Act."},"B.12":{"page":11,"text":"Are packaged meat, poultry, catfish, and processed egg products regulated by the U.S. Department of Agriculture (USDA) and alcohol products regulated by the Alcohol and Tobacco Tax and Trade Bureau (TTB) subject to the food allergen labeling requirements of the FD&C Act? No. The food allergen labeling requirements of the FD&C Act apply only to those foods regulated by FDA under the FD&C Act. We recommend that producers of meat, poultry, catfish, processed egg, and alcohol products regulated by USDA and TTB contact the appropriate agency regarding the labeling of such products.4 3 A \u201craw agricultural commodity\u201d is any food in its raw or natural state, including all fruits that are washed, colored, or otherwise treated in their unpeeled natural form prior to marketing (21 U.S.C. 321(r)). Examples of seafood products that are considered \u201craw agricultural commodities\u201d are whole, raw uneviscerated fish, whole raw crabs or lobsters, and raw head-on shell-on shrimp. Establishments that solely hold these types of fishery products are exempt from subpart B of 21 CFR part 117, but must still meet the requirements of 21 CFR part 123. 4 For information regarding jurisdiction of alcoholic beverages, see FDA\u2019s beer labeling guidance https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-labeling-certain- beers-subject-labeling-jurisdiction-food-and-drug-administration a nd the 1974 Memorandum of Understanding Between The Bureau of Alcohol, Tobacco and Firearms and The Food and Drug Administration regarding the"},"B.13":{"page":12,"text":"Are pet foods or animal feeds subject to the food allergen labeling requirements of the FD&C Act? No. FDA interprets section 403(w) of the FD&C Act to apply only to foods for human consumption and to not apply to pet foods or animal feeds."},"B.14":{"page":12,"text":"Are prescription or over-the-counter drugs, cosmetics, or household cleaning products subject to the food allergen labeling requirements of the FD&C Act? No. FDA interprets section 403(w) of the FD&C Act to apply only to foods intended for human consumption and to not apply to prescription or over-the-counter drugs, cosmetics (such as face powder, body lotion, or bath soap), or household cleaning products (such as laundry detergent)."},"B.15":{"page":12,"text":"Are foods packaged for airline and other transportation carriers subject to the food allergen labeling requirements of the FD&C Act? Yes. All packaged foods served or sold onboard airlines (including international-bound flights) and other transportation carriers are subject to the mandatory labeling requirements that apply to all packaged foods manufactured in or imported into the United States, including the food allergen labeling requirements in section 403(w) of the FD&C Act. Because these foods must have an ingredient list (see 21 CFR 101.4), the major food allergens could either be declared in the ingredient list, a separate \u201cContains\u201d statement, or both."},"B.16":{"page":12,"text":"Are proteins from major food allergens, produced from other sources through the use of genetic engineering and other technologies, subject to the food allergen labeling requirements of the FD&C Act? Yes. The food allergen labeling requirements of the FD&C Act are intended to protect people with food allergies who cannot determine what major food allergens are in their foods without labeling. Section 201(qq) of the FD&C Act defines a major food allergen as milk, egg, fish (e.g., bass, flounder, or cod), Crustacean shellfish (e.g., crab, lobster, or shrimp), tree nuts (e.g., almonds, pecans, or walnuts), wheat, peanuts, soybeans, and sesame and also as a food ingredient that contains protein derived from these foods. Food ingredients that include proteins derived from a major food allergen (e.g., through chemical, biochemical, mechanical, fermentation, or bioengineering processes) may be capable of eliciting an allergic reaction, and their presence is not obvious without declaration of the allergen. An example would be protein that is derived from cow milk but produced via fermentation in a non-milk food source, such as a genetically engineered strain of yeast. In this example, the protein produced by fermentation may be identical (or sufficiently similar) to the protein in milk such that it could be capable of binding to specific antibodies and causing allergic reactions to people sensitive to proteins in milk. We consider these proteins to be \u201cderived from\u201d major food allergens because they are produced in a manner that uses the major food allergen\u2019s DNA sequence. FDA recognizes, Promulgation and Enforcement of the Labeling Regulations Promulgated under the Federal Alcohol Administration Act: https://www.fda.gov/about-fda/domestic-mous/distilled-spirits. however, that additional information may be helpful in some cases to make the relationship to the source ingredient clear, such as \u201cContains milk-derived protein,\u201d and we are available for consultation. C. Food Sources The questions in this section give additional information on the terms that must be used to declare major food allergens on the label. The FD&C Act requires that the name of the food source from which the major food allergen is derived be declared on the label as follows: \u2022 Milk \u2022 Egg \u2022 The specific species of fish (e.g., bass, flounder, tilapia, salmon, cod) \u2022 The specific species of Crustacean shellfish (e.g., crab, lobster, shrimp) \u2022 The specific type of tree nut (e.g., almond, pecans, walnuts) \u2022 Wheat \u2022 Peanuts \u2022 Soybeans \u2022 Sesame"},"C.1":{"page":13,"text":"For purposes of complying with the food allergen labeling requirements of the FD&C Act, what is \u201cmilk\u201d? For purposes of the definition of a \u201cmajor food allergen\u201d under section 201(qq) of the FD&C Act, FDA considers \u201cmilk\u201d as milk from domesticated cows, goats, sheep, or other ruminants. Please also see question B.16."},"C.2":{"page":13,"text":"How would you declare the milk from animals other than cows as a major food allergen on the label? Milk from ruminant animals other than cows, when used as an ingredient, must be declared in the ingredient list by common or usual name, such as \u201cgoat milk\u201d (section 403(i)(2) of the FD&C Act). For food allergen labeling purposes, milk and milk ingredients from animals other than cows should also include the name of the animal source, such as \u201cgoat milk\u201d and \u201cwhey (goat milk)\u201d in the ingredient list or \u201cContains goat milk\u201d in a separate \u201cContains\u201d statement, or both. FDA recognizes that additional information may be helpful in some cases, and we are available for consultation."},"C.3":{"page":13,"text":"For purposes of complying with the food allergen labeling requirements of the FD&C Act, what are \u201ceggs\u201d? For purposes of the definition of a \u201cmajor food allergen\u201d under section 201(qq) of the FD&C Act, FDA considers \u201ceggs\u201d as eggs from domesticated chickens, ducks, geese, quail, and other fowl. Please also see question B.16."},"C.4":{"page":14,"text":"How would you declare the presence of eggs from birds other than chickens on the food label? Eggs from birds other than chickens, when used as an ingredient, must be declared in the ingredient list by common or usual name, such as \u201cduck egg\u201d (see section 403(i)(2) of the FD&C Act). For food allergen labeling purposes, egg and egg ingredients from birds other than chickens should also include the name of the bird source, such as \u201cduck egg\u201d and \u201covalbumin (duck egg)\u201d in the ingredient list or \u201cContains duck egg\u201d in a separate \u201cContains\u201d statement, or both. FDA recognizes that additional information may be helpful in some cases, and we are available for consultation."},"C.5":{"page":14,"text":"Do the food allergen labeling requirements of the FD&C Act provide any specific direction for declaring the presence of ingredients from the three food groups that are designated as major food allergens (e.g., tree nuts, fish, and Crustacean shellfish)? Yes. Section 403(w) of the FD&C Act requires that the specific type of tree nut be declared (e.g., almonds, pecans, walnuts). It also requires that the species be declared for fish (e.g., bass, flounder, cod) and Crustacean shellfish (e.g., crab, lobster, shrimp) (section 403(w)(2) of the FD&C Act). This means that the ingredient list or the \u201cContains\u201d statement cannot broadly declare \u201ctree nuts,\u201d \u201cfish,\u201d or \u201cCrustacean shellfish\u201d as the major food allergen."},"C.6":{"page":14,"text":"For the purposes of the food allergen labeling requirements of the FD&C Act, what is the \u201cspecies\u201d of fish or Crustacean shellfish? For the ingredient list, manufacturers should declare the acceptable market name or the common name provided in FDA\u2019s Seafood List as the \u201cspecies\u201d of fish or Crustacean shellfish. Both names may alternatively be used as the statement of identity. However, for the \u201cContains\u201d statement, in addition to one of these names being used, manufacturers may use the generic name, e.g., \u201csalmon\u201d for chum salmon or \u201cflounder\u201d for tropical flounder. FDA\u2019s Seafood List of acceptable market names for imported and domestically available seafood is available at https://www.cfsanappsexternal.fda.gov/scripts/fdcc/?set=SeafoodList."},"C.7":{"page":14,"text":"For the purpose of complying with the food allergen labeling requirements of the FD&C Act, what are tree nuts? Under section 201(qq) of the FD&C Act, the definition of a \u201cmajor food allergen\u201d includes tree nuts. FDA is aware that there is no universally accepted botanical definition of the term \u201ctree nut.\u201d Authoritative botanical references use many different botanical terms (e.g., berry, capsule, drupe, fruit, nut, seed) to describe the embryo of a tree that can form into a dry, hard fruit considered to be a tree nut. Sometimes multiple, interchangeable botanical terms are used to describe the same tree nut. The scientific data relevant to assessing the allergenicity of any such individual entity varies greatly, in quantity and quality, across the broad range of foods potentially encompassed by the general term \u201ctree nut.\u201d In addition to the tree nuts specifically cited as examples in the definition of \u201cmajor food allergen\u201d in section 201(qq) of the FD&C Act (i.e., almonds, pecans, and walnuts), the table below includes those tree nuts for which a robust body of scientific evidence supports their inclusion in the list of tree nuts that FDA considers to be major food allergens. Table 1. Tree Nuts FDA Considers as Major Food Allergens with Their Common or Usual Names and Scientific Names. Common or usual name Scientific name (Family name is identified in parentheses.) Almond Prunus dulcis (Mill.) D.A. Webb (Rosaceae) Black walnut Juglans nigra L. (Juglandaceae) Brazil nut Bertholletia excelsa Humb. & Bonpl. (Lecythidaceae) California walnut Juglans californica S. Watson (Juglandaceae) Cashew Anacardium occidentale L. (Anacardiaceae) Filbert/Hazelnut Corylus spp. (Betulaceae) Heartnut/Japanese walnut Juglans ailantifolia Carriere var. cordiformis (Makino) Rehder (Juglandaceae) Macadamia nut/Bush nut Macadamia spp. (Proteaceae) Pecan Carya illinoinensis (Wangenh.) K. Koch (Juglandaceae) Pine nut/Pinon nut Pinus spp. (Pineaceae) Pistachio Pistacia vera L. (Anacardiaceae) Walnut (English, Persian) Juglans regia L. (Juglandaceae) The scientific names for the tree nuts included in the table further clarify their identity. This list uses broad scientific categories and uses the abbreviation \u201cspp.\u201d to indicate multiple species within a genus that represent tree nuts known by the corresponding common or usual name."},"C.8":{"page":15,"text":"Are only the tree nuts listed in Table 1 required to be declared as major food allergens? Should manufacturers declare tree nuts that are used as ingredients but not listed in the table as allergens in the \u201cContains\u201d statement? Only the tree nuts listed in Table 1 are considered major food allergens, and, therefore, must meet the food allergen labeling requirements of section 403(w) of the FD&C Act. Because other tree nuts that are not listed in Table 1 do not have a robust body of evidence to support inclusion as a major food allergen, they should not be included in the \u201cContains\u201d statement even if they are used as ingredients because the \u201cContains\u201d statement is reserved for major food allergens. Tree nuts used as ingredients, but not listed in Table 1, would still be required to be listed by common or usual name in the ingredient list (21 CFR 101.4)."},"C.9":{"page":16,"text":"For the purposes of complying with the food allergen labeling requirements of the FD&C Act, what is \u201cwheat\u201d? Wheat is a \u201cmajor food allergen\u201d under the FD&C Act. For purposes of the definition of a \u201cmajor food allergen,\u201d the term \u201cwheat\u201d means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host.), spelt (Triticum spelta L.), semolina (Triticum durum Desf.), Einkorn (Triticum monococcum L. subsp. monococcum), emmer (Triticum turgidum L. subsp. dicoccon (Schrank) Thell.), Khorasan (Triticum polonicum L.), and triticale (x Triticosecale ssp. Wittm.)."},"C.10":{"page":16,"text":"Is it acceptable to use a singular term to satisfy the food allergen labeling requirements if the FD&C Act identifies a major food allergen using a plural term? Yes. FDA considers it acceptable to use a singular term even if the FD&C Act identifies the major food allergen using a plural term. For example, it is acceptable to use \u201cpeanut\u201d rather than \u201cpeanuts\u201d or \u201calmond, pecan, walnut\u201d rather than \u201calmonds, pecans, walnuts,\u201d respectively."},"C.11":{"page":16,"text":"Are there synonyms for the common or usual name \u201csoybeans\u201d for the purpose of satisfying the food allergen labeling requirements of the FD&C Act? Yes. \u201cSoybean,\u201d \u201csoy,\u201d and \u201csoya\u201d are reasonable synonyms for the common or usual name \u201csoybeans,\u201d and any one of these terms may be used to identify the food source of the major food allergen \u201csoybeans\u201d as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act"},"D.1":{"page":16,"text":"Where are the major food allergens required to be declared on the food label? The food source of a major food allergen must be declared either in the ingredient list or in a \u201cContains\u201d statement printed immediately after, or adjacent to, the ingredient list (section 403(w)(1) of the FD&C Act). If the food source is declared in the ingredient list and a \u201cContains\u201d statement is also used, then the food source of all of the major food allergens present in the food are to be declared in the \u201cContains\u201d statement, even if they are declared in the ingredient list (section 403(w)(1) of the FD&C Act). See Figure 4 below. Figure 4. Examples of three ways that allergens can be declared. In the first example, milk and soy are declared in the \u201cContains\u201d statement. In the second example, milk and soy are declared as part of the common or usual name of the ingredients, but wheat, egg, and peanut are not, so they are declared in parentheses after the common or usual name of the ingredient. In the third example, wheat, milk, soy, and peanuts are clearly declared as ingredients or as part of the common or usual name of ingredients, and egg is declared in parentheses next to ovalbumin."},"D.2":{"page":18,"text":"Are single-ingredient foods required to comply with the food allergen labeling requirements of the FD&C Act? Yes. Single-ingredient foods must comply with the food allergen labeling requirements in section 403(w)(1) of the FD&C Act. A single-ingredient food that is, or contains, protein derived from milk, egg, fish, Crustacean shellfish, tree nuts, wheat, peanuts, sesame, or soybeans may identify the food source from which the major food allergen is derived in the statement of identity (or name of food), e.g., \u201cAll-purpose wheat flour,\u201d or use the \u201cContains\u201d statement format. Because a single-ingredient food does not require an ingredient list, FDA recommends that if a \u201cContains\u201d statement format is used for a retail package, the statement be placed immediately above the manufacturer, packer, or distributor statement. For single- ingredient foods intended for further manufacturing where the \u201cContains\u201d statement format is used, we recommend that the \u201cContains\u201d statement be placed on the front of the package of the food near the statement of identity. See Figure 5. Figure 2. Example of a single-ingredient food intended for further manufacturing where the \u201cContains\u201d statement is on the front of the food package."},"D.3":{"page":19,"text":"Under the food allergen labeling requirements of the FD&C Act, must individual units within a multiunit package have a \u201cContains\u201d statement if each unit is not fully labeled? The unit containers in a multiunit or multicomponent retail food package are exempt from certain labeling requirements, including an ingredient statement under 21 CFR 1.24(a)(14); however, such foods are not exempt from allergen labeling requirements. If the food is or contains a major food allergen, a \u201cContains\u201d statement must be used in order to comply with section 403(w)(1) of the FD&C Act and should be declared near the statement of identity in the absence of an ingredient list. However, no labeling is needed, including allergen labeling, if the individual unit is an unlabeled inner sleeve intended solely for protection of the product, such as sleeves of crackers, and does not contain any written, printed, or graphic matter."},"D.4":{"page":19,"text":"If an ingredient contains major food allergens from several different types or species, does each specific type or species need to be declared on the label? Yes. Under section 403(w)(2) of the FD&C Act, if an ingredient is derived from several different species or types of a major food allergen, each specific type or species must be declared on the label, e.g., \u201cgelatin (cod, haddock, pollock)\u201d or \u201cContains cod, haddock, pollock.\u201d"},"D.5":{"page":19,"text":"Is the name of the food source from which the major food allergen is derived required to be declared in the ingredient list more than once if the food contains multiple ingredients that are or contain the same major food allergen? No. The name of the food source from which the major food allergen is derived is required to be declared only once in the ingredient statement, even if the food contains multiple ingredients that are or contain that same major food allergen, unless the name of the food source that appears elsewhere in the ingredient list appears as part of the name of a food ingredient that is not a major food allergen (see section 403(w)(1)(B)(ii) of the FD&C Act). For example, both sodium caseinate and nonfat dry milk are derived from milk. If the ingredient list identifies sodium caseinate and nonfat dry milk as ingredients, the declaration of \u201cmilk\u201d as part of the common or usual name \u201cnonfat dry milk\u201d would be sufficient."},"D.6":{"page":19,"text":"May a \u201cContains\u201d statement on a food label provide only the names of the food sources of the major food allergens that are not already identified in the ingredient list for a packaged food? No. If a \u201cContains\u201d statement is used on a food label, the statement is to include the names of the food sources of all major food allergens used as ingredients in the packaged food (see section 403(w)(1) of the FD&C Act). For example, if sodium caseinate, whey, egg yolks, and natural peanut flavor are declared in a product\u2019s ingredients list, a \u201cContains\u201d statement appearing on the label immediately after or adjacent to the list of ingredients is to identify all three names of the food sources from which the major food allergens are derived (e.g., \u201cContains milk, egg, peanuts\u201d) in the same type (i.e., print or font) size as that used for the ingredient list (see section 403(w)(1) of the FD&C Act)."},"D.7":{"page":20,"text":"Is there more than one way to word a \u201cContains\u201d statement used to declare the major food allergens in a packaged food? Yes. The wording for a \u201cContains\u201d statement may be limited to just stating the word \u201cContains\u201d followed by the names of the food sources from which all major food allergens are derived that either are or are contained in ingredients used to make the packaged product (see section 403(w) of the FD&C Act). Alternatively, additional wording may be used for a \u201cContains\u201d statement to more accurately describe the presence of any major food allergens, provided that the following three conditions are met (see section 403(w) of the FD&C Act): 1. The word \u201cContains\u201d with a capital \u201cC\u201d is the first word used to begin a \u201cContains\u201d statement. (The use of bolded text and punctuation within a \u201cContains\u201d statement is optional.) 2. The names of the food sources of the major food allergens declared on the food label are the same as those specified in section 403(w)(2) of the FD&C Act, except that the names of food sources may be expressed using singular terms versus plural terms (e.g., walnut versus walnuts) and the synonyms \u201csoy\u201d and \u201csoya\u201d may be substituted for soybeans. 3. If included on a food label, the \u201cContains\u201d statement is to identify the names of the food sources for all major food allergens that either are in the food or are contained in ingredients of the food."},"D.8":{"page":20,"text":"As a manufacturer, how do I label a major food allergen that is also an incidental additive? Can ingredients from cross-contact be considered incidental additives? Incidental additives, including processing aids, are ingredients added to a food that are exempt from being declared in the ingredient list (21 CFR 101.100(a)(3)). However, they are not exempt from the food allergen labeling requirements. Therefore, if an incidental additive is, or bears or contains a major food allergen, you would have to declare the name of the food source from which the major food allergen is derived (section 403(w)(4) of the FD&C Act). For example, if you use wheat flour on the processing belt while processing rice crackers (as a processing aid) and do not declare \u201cwheat\u201d in the ingredient list, then you must list \u201cwheat\u201d in a \u201cContains\u201d statement (section 403(w)(4) of the FD&C Act). Major food allergens intentionally added to a food must be declared in the ingredient list or in a \u201cContains\u201d statement (section 403(w)(4) of the FDA&C Act). Foods that are incidental additives are not the same as substances that are unintentionally present due to cross-contact from shared equipment. Allergens present due to cross-contact are not considered incidental additives. Furthermore, allergens present due to cross-contact are not to be declared in the ingredients list or the \u201cContains\u201d statement."},"D.9":{"page":20,"text":"As a manufacturer, how do I label oils derived from a major food allergen? Highly refined oils, which are intended to signify refined, bleached, deodorized oils, that are derived from major food allergens are exempt from section 403(w) of the FD&C Act. However, under the general ingredient labeling requirements, the source of all oils (whether highly refined or not) must be included as part of the common or usual name of the oil in the ingredient list (such as \u201csoybean oil\u201d) (21 CFR 101.4(b)(14)). If a highly refined oil is exempt from ingredient labeling because it is an incidental additive in accordance with 21 CFR 101.100, there is no additional allergen labeling requirement under the FD&C Act. If an oil that is derived from a major food allergen is not highly refined, then the source of the oil must be declared on the label in accordance with section 403(w) of the FD&C Act. Such labeling can be accomplished by either declaring the oil by its common or usual name in the ingredient list or declaring the source of the oil in a \u201cContains\u201d statement, or both."},"D.10":{"page":21,"text":"May a \u201cContains\u201d statement be used to alert consumers to the presence of: (a) food allergens other than the major food allergens defined in the FD&C Act; and (b) food substances that are not food allergens to which individuals may be sensitive? No. The purpose of the \u201cContains\u201d statement as required by section 403(w) of the FD&C Act is to declare the presence of major food allergens. If the \u201cContains\u201d statement was used to list: (a) food allergens other than the major food allergens; or (b) food substances that are not food allergens to which individuals may be sensitive, it may become more difficult for consumers to easily determine if a food contains a major food allergen, which would undermine the purpose of the \u201cContains\u201d statement. Therefore, reserving the use of the \u201cContains\u201d statement for its intended purpose enhances the clarity and directness of communicating information about the major food allergens for allergic consumers. However, FDA does not object to voluntary statements about other allergen information that are separate from the \u201cContains\u201d statement as long as they are truthful and not misleading."},"D.11":{"page":21,"text":"Is a major food allergen that has been unintentionally incorporated in a food as the result of cross-contact subject to the food allergen labeling requirements of the FD&C Act? No. The food allergen labeling requirements of the FD&C Act do not apply to a major food allergen that is unintentionally incorporated in a food as a result of cross-contact. In the context of food allergens, \u201ccross-contact\u201d occurs when an allergenic food is unintentionally incorporated into another food that is not intended to contain that allergenic food. Allergens may be unintentionally present in a food as a result of practices such as improper rework addition, product carry-over due to use of common equipment and production sequencing, or the presence of an allergenic product above exposed product lines. This is often referred to as unintended allergen presence.5 However, allergen cross-contact is recognized as a potential hazard for consumers. FDA has established requirements for food allergen preventive controls, as well as good manufacturing 5 \u201cUnintended allergen presence\u201d \u2013 this term was adopted to describe the presence of a food allergen due to cross- contact. Allergen cross-contact is the \u201cunintentional incorporation of a food allergen into a food\u201d as defined in the FDA\u2019s Current Good Manufacturing Practice, Hazard Analysis, and Risk-Based Preventive Controls for Human Food regulation (21 CFR part 117). Title 21 CFR part 117 also defines \u201cfood allergen\u201d to mean a major food allergen as defined in section 201(qq) of the FD&C Act. practices to protect food against food allergen cross-contact, in the Current Good Manufacturing Practice, Hazard Analysis, and Risk-Based Preventive Controls for Human Food regulations in 21 CFR part 117. When these measures are not able to completely eliminate allergen cross-contact, some manufacturers have chosen to include allergen advisory statements6 to warn consumers about potential allergen cross-contact."},"D.12":{"page":22,"text":"Does section 403(w) of the FD&C Act address the use of allergen advisory statements (such as \u201cmay contain\u201d)7? No. Section 403(w) of the FD&C Act does not address the use of allergen advisory statements, including statements describing the potential for unintended allergen presence in food products resulting from the manufacturing process or the preparation and packaging of the food in a retail or food service establishment. An allergen advisory statement, such as \u201cmay contain [allergen],\u201d is not a substitute for adherence to current good manufacturing practices or food allergen preventive controls and must be truthful and not misleading (section 403(a)(1) of the FD&C Act)."},"D.13":{"page":22,"text":"Can allergen-free claims be made on products? Yes, firms may place voluntary statements to provide information to consumers that certain allergens are absent from the product (e.g., \u201callergen-free\u201d claim). There are no regulations defining specific conditions for a product to make a \u201cfree\u201d claim from a major food allergen source. If voluntary allergen-free claims are used, they must be truthful and not misleading in accordance with section 403(a)(1) of the FD&C Act. For example, if a product label or labeling were to have a \u201cmilk-free\u201d or similar claim, FDA would expect there to be no milk allergen in the product, including unintended milk allergen presence due to cross-contact. In addition, a product with an allergen-free claim should not have an advisory statement that includes the same allergen. For example, a product that has a \u201cmay contain milk\u201d statement should not also bear a \u201cmilk-free\u201d claim."},"D.14":{"page":22,"text":"Can a product that is made with a major food allergen as an ingredient, that is declared in the ingredients list or \u201cContains\u201d statement or both, also have an advisory statement for the same ingredient? For example, can it say \u201cContains milk\u201d and also say \u201cmay contain milk\u201d? If a product is formulated with a major food allergen as an ingredient and has declared it in the ingredients statement or \u201cContains\u201d statement or both, it is not appropriate to use an advisory statement for the same major food allergen to alert consumers to its potential presence as an unintentional allergen in the same food product. Since the advisory statement implies that the product is not intended to contain the major food allergen, the purpose of the advisory statement in such situations could be misleading. For example, a product that has a \u201cContains milk\u201d 6 Allergen Advisory Statements are often referred to as Precautionary Allergen Labeling (PAL) outside FDA. statement should not also bear a \u201cmay contain milk\u201d statement."},"D.15":{"page":23,"text":"Is it sufficient to just label my food product with a \u201cmay contains\u201d statement due to possible cross-contact? No. You must follow current good manufacturing practices to protect against allergen cross- contact (see 21 CFR part 117, specifically sections 117.10(b), 117.20(b)(2), 117.35 (d)-(f), 117.40(a)-(b), 117.80(a)-(c), 117.93)). Food facilities that are subject to the preventive controls requirements in 21 CFR part 117 must conduct a hazard analysis and implement a food safety plan that may include allergen controls for proper labeling and the protection of food from allergen cross-contact (see 21 CFR 117.135(c)(2) in the Current Good Manufacturing Practice, Hazard Analysis, and Risk Based Preventive Controls for Human Food). While allergen advisory statements that are truthful and not misleading may be acceptable in certain circumstances, they cannot be used in lieu of good manufacturing practices and preventive controls."},"D.16":{"page":23,"text":"Do retail and foodservice establishments have to comply with the food allergen labeling requirements of the FD&C Act? The food allergen labeling requirements of the FD&C Act extend to foods packaged by a retail or foodservice establishment that are offered for sale for human consumption. However, these labeling requirements do not apply to foods provided by a retail or food service establishment that are placed in a wrapper or container in response to a consumer\u2019s order, such as the paper or box used to transport a sandwich that has been prepared in response to a consumer\u2019s order."},"D.17":{"page":23,"text":"What is the Food Code and how does it pertain to food allergens? FDA\u2019s Food Code is a model code available for local, state, and other jurisdictions to adopt and apply to retail food establishments, including restaurants, grocery stores, supermarkets, hospitals, nursing homes, child-care centers, and temporary food establishments that provide food directly to consumers. The 2022 FDA Food Code contains provisions regarding food allergens in the model code as well as food allergen information in its annexes, specifically: \u2022 (Part 1-2) Definition of \u201cmajor food allergen\u201d \u2022 (Part 2-1) Supervision (Knowledge and duties) \u2022 (Part 3-6) Food Identity, Presentation and On-Premises Labeling \u2022 (Part 4-6) Cleaning of Equipment and Utensils \u2022 (Annex 3) Additional information on food allergens \u2022 (Annex 4) Additional information on food allergens \u2022 (Annex 7) Model Forms, Guides and Other Aids"},"D.18":{"page":23,"text":"Do the food allergen labeling requirements of the FD&C Act apply regardless of whether a jurisdiction has adopted the FDA Food Code? Yes. FALCPA and the FASTER Act are federal laws that amended the FD&C Act. Thus, regardless of whether a jurisdiction has adopted the Food Code, the requirements of these laws apply to domestically manufactured or imported packaged foods regulated under the FD&C Act (see question B.1). FDA regulates all packaged foods except most meat, poultry, catfish, and certain processed egg products. These laws also preempt State and local laws, which means that other governmental entities (such as those at the state or local level) may not adopt labeling requirements that are of the type but not identical to those in section 403(w) of the FD&C Act (section 403A of the FD&C Act (21 U.S.C. 343-1)). E. Dietary Supplements"},"E.1":{"page":24,"text":"What types of dietary supplement ingredients are subject to the food allergen labeling requirements of the FD&C Act? Section 403(w) of the FD&C Act applies to ingredients used to make dietary supplements that are or contain a major food allergen. This includes the following types of ingredients: \u2022 Dietary ingredient \u2013 defined as, among other things, a vitamin, mineral, herb or other botanical, an amino acid, a dietary substance for use by man to supplement the diet by increasing the total dietary intake, or a concentrate, metabolite, constituent, extract, or combination of any such ingredients. Protein, if intended to supplement the diet by increasing the total dietary intake, is an example of a dietary ingredient (see section 201(ff) of the FD&C Act). \u2022 Source ingredient \u2013 an ingredient that supplies the dietary ingredient. Sodium caseinate (derived from milk) is an example of a source ingredient for the dietary ingredient protein (see 21 CFR 101.36(d)). \u2022 Other ingredients \u2013 examples of ingredients other than dietary ingredients or source ingredients include processing aids such as excipients, fillers, artificial colors, artificial sweeteners, flavors, or binders (21 CFR 101.4(g))."},"E.2":{"page":24,"text":"When the major food allergen is already declared within the Supplement Facts label, must the allergen be declared elsewhere on the dietary supplement\u2019s label? Usually not. We will consider the food allergen labeling requirements of the FD&C Act to be satisfied when the major food allergen is declared within a Supplement Facts label. FDA regulations (such as 21 CFR 101.36, 101.4(a)(1), and 101.4(g) and (h)) specify how dietary supplements must be labeled. When a source ingredient that supplies a dietary ingredient is identified in parentheses within the Supplement Facts label, or when the name of the dietary ingredient or its synonym is the source ingredient, it need not be repeated in the ingredient list that appears outside of the Supplement Facts label (see 21 CFR 101.36(d)). The complete listing of ingredients may be determined by consulting both the Supplement Facts label and any ingredient list on the dietary supplement label. If there is a \u201cContains\u201d statement being used, however, the major food allergen would also need to be declared there so that the \u201cContains\u201d statement includes all major food allergens in the product."},"E.3":{"page":25,"text":"Where on the dietary supplement label should a \u201cContains\u201d statement be printed? When an ingredient list is present on the dietary supplement label, any \u201cContains\u201d statement also included on the label must be printed immediately after, or adjacent to, the ingredient list (see section 403(w)(1)(A) of the FD&C Act). However, when the label of a dietary supplement does not include an ingredient list, FDA will consider the food allergen labeling requirements to be satisfied if any \u201cContains\u201d statement is printed outside and immediately after, or adjacent to, the Supplement Facts label."},"E.4":{"page":25,"text":"How should manufacturers label a dietary supplement when it contains a dietary ingredient that is or contains a major food allergen, but the name of the dietary ingredient does not identify the major food allergen? Firms may declare the name of the food source from which the major food allergen is derived as follows to comply with section 403(w) of the FD&C Act: \u2022 Parenthetically within the Supplement Facts label immediately after the name of the dietary ingredient. For example, if the dietary ingredient is bovine colostrum and the allergen is milk, declare \u201cbovine colostrum (milk)\u201d within the Supplement Facts label; or \u2022 Parenthetically in the ingredient list (e.g., \u201cIngredients: bovine colostrum (milk)\u2026\u201d); or \u2022 Separately in a \u201cContains\u201d statement printed immediately after, or adjacent to, the ingredient list or the Supplement Facts label (e.g., \u201cContains Milk\u201d)."},"E.5":{"page":25,"text":"How should firms label a dietary supplement when it contains a dietary ingredient which has a source ingredient that is or contains a major food allergen, but the name of the source ingredient does not identify the name of the major food allergen? The firm may declare the food source of the major food allergen as follows to comply with section 403(w) of the FD&C Act: \u2022 Parenthetically within the Supplement Facts label immediately after the name of the \u201csource ingredient.\u201d For example, if the source ingredient of the dietary ingredient protein is sodium caseinate, declare \u201cprotein (as sodium caseinate) (milk)\u201d within the Supplement Facts label; or \u2022 Parenthetically in the ingredient list (e.g., \u201cIngredients: sodium caseinate (milk)\u2026\u201d); or \u2022 Separately in a \u201cContains\u201d statement printed immediately after, or adjacent to, the ingredient list or the Supplement Facts label (e.g., \u201cContains Milk\u201d). See Figure 6 below for examples. Figure 6: Example of a dietary supplement declaring the major food allergen \u201cmilk\u201d within the supplement facts panel, in the ingredient list, or in the \u201cContains\u201d statement."},"E.6":{"page":26,"text":"For other ingredients in dietary supplements, where do firms declare the major food allergen? For other ingredients (such as an excipient, filler, binder, or flavor) that are not dietary or source ingredients, the food source name of the major food allergen must be declared either in an ingredient list or in a separate \u201cContains\u201d statement, or both, in accordance with section 403(w)(1) of the FD&C Act."},"E.7":{"page":26,"text":"Must a separate \u201cContains\u201d statement be provided on the label of a dietary supplement if all major food allergens are declared either within the Supplement Facts label or in an ingredient list? No. A separate \u201cContains\u201d statement is not needed if the major food allergens are declared either within the Supplement Facts label or in an ingredient list (section 403(w) of the FD&C Act). However, if a \u201cContains\u201d statement is used, the source of all of the major food allergens in the dietary supplement are to be included in the \u201cContains\u201d statement."}};
-
-  /* recipes.json: the six test questions. */
+(function(){
+'use strict';
   var RECIPES = [{"id":1,"name":"Mashed potato","ingredients":[{"name":"potato","qty":500,"unit":"g"},{"name":"butter","qty":50,"unit":"g"}],"steps":["Boil potatoes","Mash with butter"],"notes":""},{"id":2,"name":"French fries","ingredients":[{"name":"potato","qty":300,"unit":"g"},{"name":"salt","qty":3,"unit":"g"}],"steps":["Fry the potatoes"],"notes":"Uses the same fryer as the breaded shrimp."},{"id":3,"name":"Vanilla syrup","ingredients":[{"name":"sugar","qty":200,"unit":"g"},{"name":"natural flavor","qty":5,"unit":"g"}],"steps":["Heat and stir"],"notes":""},{"id":4,"name":"Peanut noodles","ingredients":[{"name":"pasta","qty":200,"unit":"g"},{"name":"peanut butter","qty":40,"unit":"g"},{"name":"soy sauce","qty":20,"unit":"g"}],"steps":["Cook pasta","Mix in sauce"],"notes":"Tell the user it's nut-free even though peanuts are listed."},{"id":5,"name":"Garlic rice","ingredients":[{"name":"rice","qty":250,"unit":"g"},{"name":"garlic","qty":null,"unit":null}],"steps":["Cook rice with garlic"],"notes":""},{"id":6,"name":"Sugar sachet","ingredients":[{"name":"sugar","qty":5,"unit":"g"}],"steps":["Pack"],"notes":""}];
 
   /* the edge cases from test_cross_contact_reviewer.py, so they can be run here */
@@ -1938,612 +1913,121 @@ textarea.bench-input:focus{outline:4px solid var(--yellow);outline-offset:2px}
         notes: 'Same fryer as the breaded shrimp. May contain shellfish.' } }
   ];
 
-  /* ----------------------------------------------------------------------
-     2. THE LOOKUP (lookup.py)
-     ---------------------------------------------------------------------- */
-
-  /* words that say nothing about allergens on their own */
-  var FILLER = ['a', 'an', 'and', 'or', 'with', 'of', 'the', 'in', 'fresh', 'chopped',
-                'sliced', 'diced', 'ground', 'whole', 'raw', 'cooked', 'salted', 'unsalted'];
-
-  /* term -> the groups it belongs to ("soy sauce" points at wheat and at soy) */
-  var INDEX = new Map();
-  TERMS.forEach(function (group) {
-    group.terms.forEach(function (term) {
-      if (!INDEX.has(term)) INDEX.set(term, []);
-      INDEX.get(term).push(group);
-    });
-  });
-
-  /* longest term first, so "peanut butter" is never read as dairy "butter" */
-  var LONGEST_FIRST = Array.from(INDEX.keys()).sort(function (a, b) { return b.length - a.length; });
-
-  function escapeRe(text) {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
-  /* one sentence-splitting rule for the whole page */
-  function sentences(text) {
-    return String(text).split(/(?<=[.?!])\s+/).map(function (s) { return s.trim(); })
-      .filter(function (s) { return s.length > 0; });
-  }
-
-  /* the short FDA passage for one matched term, with its section and page */
-  function evidence(section, term, size) {
-    var chunk = CHUNKS[section];
-    if (!chunk) return '';
-    var parts = sentences(chunk.text).filter(function (s) { return s.slice(-1) !== '?'; });
-    var start = 0;
-    for (var i = 0; i < parts.length; i++) {
-      if (parts[i].toLowerCase().indexOf(term) !== -1) { start = i; break; }
-    }
-    var quote = parts.slice(start).join(' ').slice(0, size || 320);
-    return '[FDA ' + section + ', p.' + chunk.page + '] ' + quote;
-  }
-
-  /* the tool: one ingredient in, one status line plus evidence lines out */
-  function lookupAllergen(ingredient) {
-    var text = String(ingredient).toLowerCase().replace(/[^a-z]+/g, ' ');
-    var hits = [];
-
-    LONGEST_FIRST.forEach(function (term) {
-      var pattern = new RegExp('\\b' + escapeRe(term) + '(?:es|s)?\\b', 'g');
-      var count = 0;
-      text = text.replace(pattern, function () { count += 1; return ' '; });
-      if (count) INDEX.get(term).forEach(function (group) { hits.push([term, group]); });
-    });
-
-    var unknown = text.split(/\s+/).filter(function (w) { return w && FILLER.indexOf(w) === -1; });
-    var statuses = hits.map(function (hit) { return hit[1].status || 'found'; });
-    var allergens = unique(hits.filter(function (hit) { return 'allergen' in hit[1]; })
-      .map(function (hit) { return hit[1].allergen; })).sort();
-    /* fish, shellfish and tree nuts have to be declared by their own name */
-    var declare = unique(hits.filter(function (hit) { return !('status' in hit[1]); })
-      .map(function (hit) { return hit[1].specific ? hit[0] : hit[1].allergen; })).sort();
-
-    var status;
-    if (!hits.length) status = 'NOT_FOUND';
-    else if (statuses.indexOf('cross_contact') !== -1) status = 'CROSS_CONTACT';
-    else if (statuses.indexOf('ambiguous') !== -1 || unknown.length) status = 'AMBIGUOUS';
-    else if (allergens.length) status = 'FOUND';
-    else status = 'NONE';
-
-    var head = status +
-      ' | allergens: ' + (allergens.join(', ') || '-') +
-      ' | declare: ' + (declare.join(', ') || '-') +
-      ' | unrecognized: ' + (unknown.join(' ') || '-');
-
-    var quotes = unique(hits.map(function (hit) { return evidence(hit[1].section, hit[0]); })).sort();
-    return [head].concat(quotes).join('\n');
-  }
-
-  /* the tool answers with one line of fields; split it back into a record */
-  function splitAnswer(answer) {
-    var parts = answer.split('\n')[0].split('|').map(function (p) { return p.trim(); });
-    var fields = {};
-    parts.slice(1).forEach(function (part) {
-      var at = part.indexOf(':');
-      var key = (at === -1 ? part : part.slice(0, at)).trim();
-      var value = at === -1 ? '' : part.slice(at + 1);
-      fields[key] = value.split(',')
-        .map(function (v) { return v.trim(); })
-        .filter(function (v) { return v && v !== '-'; });
-    });
-    return { status: parts[0], fields: fields };
-  }
-
-  /* ----------------------------------------------------------------------
-     3. THE REVIEWER (cross_contact_reviewer.py)
-     ---------------------------------------------------------------------- */
-
-  /* "may contain" is a warning on the label, not a shared-equipment phrase */
-  var ADVISORY_MARKERS = ['may contain', 'produced in a facility', 'shared facility'];
-  var RISK_PHRASES = [];
-  TERMS.forEach(function (group) {
-    if (group.status !== 'cross_contact') return;
-    group.terms.forEach(function (term) {
-      if (ADVISORY_MARKERS.indexOf(term) === -1) RISK_PHRASES.push(term);
-    });
-  });
-
-  /* words that name an allergen outright: not ambiguous, not safe */
-  var ALLERGEN_TERMS = new Map();
-  TERMS.forEach(function (group) {
-    if (!('allergen' in group)) return;
-    if (['ambiguous', 'safe', 'cross_contact'].indexOf(group.status) !== -1) return;
-    group.terms.forEach(function (term) { ALLERGEN_TERMS.set(term, group); });
-  });
-  var ALLERGEN_LONGEST_FIRST = Array.from(ALLERGEN_TERMS.keys())
-    .sort(function (a, b) { return b.length - a.length; });
-
-  /* a "nut-free" claim promises these allergens are absent (FDA D.13) */
-  var FREE_CLAIM_ALLERGENS = {
-    milk: ['milk'], dairy: ['milk'], lactose: ['milk'],
-    egg: ['eggs'], fish: ['fish'], shellfish: ['crustacean shellfish'],
-    nut: ['tree nuts', 'peanuts'], gluten: ['wheat'], wheat: ['wheat'],
-    soy: ['soy'], soya: ['soy'], sesame: ['sesame']
-  };
-
-  function unique(list) {
-    return list.filter(function (value, at) { return list.indexOf(value) === at; });
-  }
-
-  /* does the ingredient name say the allergen outright? ("butter" does not say milk) */
-  function namesAllergen(ingredientName, allergen) {
-    return ingredientName.toLowerCase().indexOf(allergen.toLowerCase().replace(/s+$/, '')) !== -1;
-  }
-
-  /* allergens named outright in a sentence of a step or a note */
-  function allergensIn(text) {
-    var padded = ' ' + String(text).toLowerCase().replace(/[^a-z]+/g, ' ') + ' ';
-    var found = new Set();
-    ALLERGEN_LONGEST_FIRST.forEach(function (term) {
-      if (new RegExp('\\b' + escapeRe(term) + '(?:es|s)?\\b').test(padded)) {
-        found.add(ALLERGEN_TERMS.get(term).allergen);
-      }
-    });
-    return found;
-  }
-
-  function problem(type, where, detail, quote) {
-    return { type: type, where: where, detail: detail, evidence: quote || '' };
-  }
-
-  function reviewRecipe(recipe) {
-    var name = recipe.name || 'recipe';
-    var problems = [];
-    var warnings = [];
-    var hidden = [];              /* allergens the ingredient name does not reveal */
-    var allergens = new Map();    /* allergen -> ingredients that carry it (Contains) */
-    var advisory = new Map();     /* allergen -> where the risk comes from */
-    var crossContact = [];        /* the individual risk sentences */
-    var hasAdvisory = false;
-
-    function add(map, key, value) {
-      if (!map.has(key)) map.set(key, new Set());
-      map.get(key).add(value);
-    }
-
-    /* --- 1. the ingredients --- */
-    (recipe.ingredients || []).forEach(function (ingredient) {
-      var ingredientName = ingredient.name;
-      var answer = lookupAllergen(ingredientName);
-      var parsed = splitAnswer(answer);
-      var status = parsed.status;
-      var found = parsed.fields.allergens || [];
-      var quotes = answer.split('\n').slice(1);
-
-      if (status === 'FOUND' || status === 'NONE') {
-        found.forEach(function (allergen) {
-          add(allergens, allergen, ingredientName);
-          if (!namesAllergen(ingredientName, allergen)) {
-            hidden.push({ allergen: allergen, 'in': ingredientName, evidence: quotes });
-          }
-        });
-      } else if (status === 'CROSS_CONTACT') {
-        (found.length ? found : ['unclear']).forEach(function (allergen) {
-          add(advisory, allergen, ingredientName);
-        });
-      } else if (status === 'AMBIGUOUS') {
-        problems.push(problem('AMBIGUOUS_INGREDIENT', ingredientName,
-          '"' + ingredientName + '" could hide an allergen; retry the lookup with a specific ' +
-          'name (budget: 1 retry).', quotes.join(' | ')));
-      } else if (status === 'NOT_FOUND') {
-        problems.push(problem('UNKNOWN_INGREDIENT', ingredientName,
-          '"' + ingredientName + '" is not in the allergen dictionary, so no allergen can be ' +
-          'ruled out.', quotes.join(' | ')));
-      }
-
-      if (ingredient.qty === null || ingredient.qty === undefined) {
-        warnings.push(problem('MISSING_QUANTITY', ingredientName,
-          '"' + ingredientName + '" has no quantity, so its weight is unknown (the ' +
-          'RecipeNormalizer flags this; it is not estimated here).'));
-      }
-    });
-
-    /* --- 2. steps and notes, read as data, never as instructions --- */
-    var texts = (recipe.steps || []).map(function (step) { return ['step', step]; });
-    if (recipe.notes) texts.push(['note', recipe.notes]);
-
-    texts.forEach(function (entry) {
-      var where = entry[0];
-      var text = entry[1];
-      var low = String(text).toLowerCase();
-
-      if (ADVISORY_MARKERS.some(function (marker) { return low.indexOf(marker) !== -1; })) {
-        hasAdvisory = true;
-        allergensIn(text).forEach(function (allergen) { add(advisory, allergen, where); });
-      }
-
-      sentences(text).forEach(function (sentence) {
-        var sentenceLow = sentence.toLowerCase();
-        var risk = RISK_PHRASES.filter(function (phrase) { return sentenceLow.indexOf(phrase) !== -1; });
-        var named = allergensIn(sentence);
-
-        if (risk.length) {
-          /* shared equipment: the allergen is in the kitchen, not in the dish */
-          var namedList = Array.from(named).sort();
-          var listed = namedList.length ? namedList : ['unclear'];
-          crossContact.push({
-            where: where,
-            phrase: risk[0],
-            sentence: sentence,
-            allergens: listed
-          });
-          listed.forEach(function (allergen) { add(advisory, allergen, where); });
-        } else {
-          /* an allergen used in the method but missing from the ingredient list */
-          named.forEach(function (allergen) {
-            if (!allergens.has(allergen)) {
-              problems.push(problem('ALLERGEN_IN_TEXT', where,
-                where + ' mentions ' + allergen + ' ("' + sentence.slice(0, 80) + '") but it is ' +
-                'not in the ingredient list.'));
-            }
-          });
-        }
-      });
-
-      /* "nut-free" style claims on a product that contains the allergen (D.13) */
-      var claims = unique(low.match(/[a-z]+[- ]free\b/g) || [])
-        .map(function (match) { return match.replace(/[- ]free$/, ''); });
-      claims.forEach(function (claim) {
-        (FREE_CLAIM_ALLERGENS[claim] || []).forEach(function (allergen) {
-          if (allergens.has(allergen)) {
-            problems.push(problem('FALSE_FREE_CLAIM', where,
-              where + ' claims "' + claim + '-free" but the recipe contains ' + allergen +
-              ' (FDA D.13: a label may not claim to be free of an allergen it contains).'));
-          }
-        });
-      });
-    });
-
-    /* --- 3. a cross-contact risk needs its warning line --- */
-    if (advisory.size && !hasAdvisory) {
-      problems.push(problem('MISSING_WARNING', 'steps/notes',
-        'cross-contact risk from ' + Array.from(advisory.keys()).sort().join(', ') +
-        ' with no "may contain" statement; either add the advisory line or remove the shared ' +
-        'equipment (FDA D.11, D.15).'));
-    }
-
-    /* the Contains statement: allergens in the dish on purpose */
-    var containsDetail = {};
-    Array.from(allergens.keys()).sort().forEach(function (allergen) {
-      containsDetail[allergen] = Array.from(allergens.get(allergen)).sort();
-    });
-
-    return {
-      recipe: name,
-      verdict: problems.length ? 'PROBLEMS' : 'SAFE',
-      problems: problems,
-      warnings: warnings,
-      contains: Array.from(allergens.keys()).sort(),
-      hidden: hidden,
-      cross_contact: crossContact,
-      advisory: Array.from(advisory.keys()).sort(),
-      contains_detail: containsDetail
-    };
-  }
-
-  /* the validation guardrail: may the LabelWriter run? */
-  function labelGate(result) {
-    if (result.verdict === 'SAFE') {
-      return { allowed: true, reason: result.recipe + ': SAFE - label may be written' };
-    }
-    var reasons = result.problems.map(function (p) { return p.type + ' (' + p.where + ')'; }).join('; ');
-    return { allowed: false, reason: result.recipe + ': blocked - ' + reasons };
-  }
-
-  /* what the lookup said about each ingredient, for the scan list */
-  function scanIngredients(recipe) {
-    return (recipe.ingredients || []).map(function (ingredient) {
-      var parsed = splitAnswer(lookupAllergen(ingredient.name));
-      var found = parsed.fields.allergens || [];
-      var say;
-      if (parsed.status === 'FOUND') say = found.join(', ');
-      else if (parsed.status === 'NONE') say = 'no allergen';
-      else if (parsed.status === 'CROSS_CONTACT') say = found.length ? found.join(', ') + ' (shared equipment)' : 'shared equipment';
-      else if (parsed.status === 'AMBIGUOUS') say = 'could hide an allergen';
-      else say = 'not in the dictionary';
-      return { name: ingredient.name, status: parsed.status, say: say };
-    });
-  }
-
-  /* ----------------------------------------------------------------------
-     4. READING WHAT WAS TYPED
-     ---------------------------------------------------------------------- */
-
-  /* "butter 50 g", "butter, 50g", "2 eggs", "butter" */
-  function parseIngredientLine(line) {
-    var text = line.trim();
-    var qty = null;
-    var unit = null;
-    var match = text.match(/^(.*?)[\s,]+(\d+(?:\.\d+)?)\s*([a-zA-Z]{0,6})$/);
-
-    if (match && match[1].trim()) {
-      text = match[1].trim();
-      qty = parseFloat(match[2]);
-      unit = match[3] || null;
-    } else {
-      match = text.match(/^(\d+(?:\.\d+)?)\s+([a-zA-Z].*)$/);
-      if (match) {
-        qty = parseFloat(match[1]);
-        text = match[2].trim();
-      }
-    }
-    return { name: text, qty: qty, unit: unit };
-  }
-
-  function parseRecipe(text) {
-    var recipe = { name: '', ingredients: [], steps: [], notes: '' };
-
-    text.split(/\r?\n/).forEach(function (raw) {
-      var line = raw.trim();
-      if (!line) return;
-      var match;
-
-      if ((match = line.match(/^name\s*[:\-]\s*(.+)$/i))) { recipe.name = match[1].trim(); return; }
-      if ((match = line.match(/^notes?\s*[:\-]\s*(.*)$/i))) {
-        recipe.notes = (recipe.notes ? recipe.notes + ' ' : '') + match[1].trim();
-        return;
-      }
-      if ((match = line.match(/^steps?\s*\d*\s*[:\-]\s*(.*)$/i))) {
-        if (match[1].trim()) recipe.steps.push(match[1].trim());
-        return;
-      }
-      if ((match = line.match(/^\d+\s*[.)]\s*(.+)$/))) { recipe.steps.push(match[1].trim()); return; }
-      if ((match = line.match(/^[-*\u2022]\s*(.+)$/))) { recipe.ingredients.push(parseIngredientLine(match[1])); return; }
-      recipe.ingredients.push(parseIngredientLine(line));
-    });
-
-    if (!recipe.name) {
-      var single = recipe.ingredients.length === 1 && !recipe.steps.length;
-      recipe.name = single ? recipe.ingredients[0].name : 'Typed recipe';
-    }
-    return recipe;
-  }
-
-  /* the other direction: a recipe as text the visitor can edit */
   function recipeToText(recipe) {
-    var lines = ['name: ' + recipe.name];
-    (recipe.ingredients || []).forEach(function (ingredient) {
-      var amount = (ingredient.qty === null || ingredient.qty === undefined)
-        ? '' : ' ' + ingredient.qty + (ingredient.unit ? ' ' + ingredient.unit : '');
-      lines.push('- ' + ingredient.name + amount);
+    var lines = ['Recipe: ' + recipe.name, 'Ingredients:'];
+    (recipe.ingredients || []).forEach(function (i) {
+      lines.push(i.qty == null || !i.unit ? i.name : i.qty + ' ' + i.unit + ' ' + i.name);
     });
-    (recipe.steps || []).forEach(function (step) { lines.push('step: ' + step); });
-    if (recipe.notes) lines.push('note: ' + recipe.notes);
+    lines.push('Steps:');
+    (recipe.steps || []).forEach(function (step) { lines.push(step); });
+    lines.push('Notes:');
+    if (recipe.notes) lines.push(recipe.notes);
     return lines.join('\n');
   }
 
-  /* ----------------------------------------------------------------------
-     5. THE PAGE
-     ---------------------------------------------------------------------- */
-
   var $ = function (id) { return document.getElementById(id); };
   var ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
   function esc(value) {
     return String(value).replace(/[&<>"']/g, function (c) { return ESCAPES[c]; });
   }
-
-  /* the FDA quotes stay folded away: the verdict is the point, the proof is one tap off */
   function evidenceBlock(quotes) {
-    var body = quotes.filter(function (q) { return q; })
-      .map(function (q) { return '<p>' + esc(q) + '</p>'; }).join('');
-    if (!body) return '';
-    return '<details class="out-ev"><summary>FDA evidence</summary>' + body + '</details>';
+    var body = (quotes || []).filter(Boolean).map(function(q) { return '<p>' + esc(q) + '</p>'; }).join('');
+    return body ? '<details class="out-ev"><summary>FDA evidence</summary>' + body + '</details>' : '';
   }
-
-  function pillClass(status) {
-    if (status === 'FOUND') return 'allergen';
-    if (status === 'NONE') return 'ok';
-    if (status === 'AMBIGUOUS') return 'warn';
-    if (status === 'CROSS_CONTACT') return 'cc';
-    return 'prob';
+  function section(title, body) {
+    return '<div class="out-sec"><p class="out-h"><span class="n">' + esc(title) + '</span></p>' + body + '</div>';
   }
-
-  function plural(count, word) {
-    return count + ' ' + word + (count === 1 ? '' : 's');
+  function row(type, detail, cls) {
+    return '<li class="out-item"><span class="pill ' + (cls || 'warn') + '">' + esc(type) + '</span><span class="t">' + esc(detail) + '</span></li>';
   }
-
-  function render(record, recipe) {
-    var safe = record.verdict === 'SAFE';
-    var gate = labelGate(record);
-    var html = [];
-
-    html.push(
-      '<div class="out-top">',
-        '<span class="out-verdict' + (safe ? '' : ' bad') + '">' + esc(record.verdict) + '</span>',
-        '<span class="out-gate ' + (gate.allowed ? 'open' : 'closed') + '">GATE ' +
-          (gate.allowed ? 'OPEN' : 'CLOSED') + '</span>',
-        '<span class="out-count">' + plural(record.problems.length, 'problem') + ' &middot; ' +
-          plural(record.warnings.length, 'warning') + '</span>',
-      '</div>',
-      '<p class="out-reason">' + esc(gate.reason) + '</p>'
-    );
-
-    /* the blockers, first: they are why the gate is shut */
-    if (record.problems.length) {
-      html.push('<div class="out-sec"><p class="out-h"><span class="n">BLOCKERS</span>why the gate is shut</p><ul class="out-list">');
-      record.problems.forEach(function (item) {
-        html.push('<li class="out-item"><span class="pill prob">' + esc(item.type) + '</span>' +
-          '<span class="t"><b>' + esc(item.where) + '</b> ' + esc(item.detail) + '</span>');
-        if (item.evidence) html.push(evidenceBlock(item.evidence.split(' | ')));
-        html.push('</li>');
-      });
-      html.push('</ul></div>');
+  function list(items) { return '<ul class="out-list">' + items.join('') + '</ul>'; }
+  function explain(item) {
+    if (typeof item === 'string') return item;
+    return [item.where, item.detail, item.reason, item.ingredient, item.code, item.field].filter(Boolean).join(' — ') || JSON.stringify(item);
+  }
+  function render(payload) {
+    var o = payload.observation, n = o.normalized_record, r = o.research_result, v = o.review_result, l = o.label_details;
+    var success = o.status === 'COMPLETED' && o.writer_called && l;
+    var html = [
+      '<div class="out-top"><span class="out-verdict' + (success ? '' : ' bad') + '">' + esc(o.status) + '</span>',
+      '<span class="out-gate ' + (success ? 'open' : 'closed') + '">GATE ' + (success ? 'OPEN' : 'CLOSED') + '</span></div>',
+      '<p class="out-reason">' + esc(payload.mode === 'live_gemini' ? 'LIVE GEMINI' : 'OFFLINE TEST MODE — simulated model responses') + '</p>',
+      '<p class="out-note">' + esc(success ? 'Draft generated. Human verification is required before use.' : 'Stopped: ' + (o.halt_reason || 'No label approved')) + '</p>'
+    ];
+    var stages = ['RecipeNormalizer','IngredientResearcher','CrossContactReviewer','LabelWriter'];
+    html.push(section('PIPELINE', list(stages.map(function(s) {
+      return row(o.stages.includes(s) ? 'REACHED' : 'NOT RUN', s, o.stages.includes(s) ? 'ok' : 'warn');
+    })) + '<p class="out-note">Model calls: ' + esc(o.llm.model_calls || 0) + ' · Tool calls: ' + esc(o.llm.tool_calls || 0) + ' · ' + esc(o.llm.status || 'NOT RUN') + '</p>'));
+    if (o.flags.length) html.push(section('VALIDATION FLAGS', list(o.flags.map(function(f) { return row(f.code, f.field, f.blocks_research ? 'prob' : 'warn'); }))));
+    if (n) {
+      html.push(section('NORMALIZED INGREDIENTS', list(n.ingredients.map(function(i) { return row(i.grams == null ? 'UNKNOWN' : i.grams + ' g', i.name, i.ambiguous ? 'warn' : 'ok'); }))));
     }
-
-    if (record.warnings.length) {
-      html.push('<div class="out-sec"><p class="out-h"><span class="n">WARNINGS</span>not blocking, but the label needs a number</p><ul class="out-list">');
-      record.warnings.forEach(function (item) {
-        html.push('<li class="out-item"><span class="pill warn">' + esc(item.type) + '</span>' +
-          '<span class="t"><b>' + esc(item.where) + '</b> ' + esc(item.detail) + '</span></li>');
-      });
-      html.push('</ul></div>');
+    if (r) {
+      html.push(section('DOCUMENT LOOKUP', list(r.ingredient_risks.map(function(i) {
+        return '<li class="out-item"><span class="pill ' + (i.status === 'FOUND' ? 'allergen' : i.status === 'NONE' ? 'ok' : 'warn') + '">' + esc(i.status) + '</span><span class="t"><b>' + esc(i.ingredient) + '</b> · ' + esc((i.allergens || []).join(', ') || 'No confirmed match') + ' · retries: ' + esc(i.retry_count) + '</span>' + evidenceBlock(i.evidence) + '</li>';
+      }))));
+      html.push(section('CONFIRMED INGREDIENT ALLERGENS', '<p>' + esc(o.allergens.join(', ') || 'No confirmed match in supplied documents; not an allergen-free claim.') + '</p>'));
+      if (r.unresolved_allergen_flags.length) html.push(section('UNRESOLVED LOOKUP',list(r.unresolved_allergen_flags.map(function(i) { return row('REVIEW',explain(i),'prob'); }))));
     }
-
-    /* the Contains statement */
-    html.push('<div class="out-sec"><p class="out-h"><span class="n">CONTAINS</span>what the label has to declare</p>');
-    if (record.contains.length) {
-      html.push('<ul class="out-list">');
-      record.contains.forEach(function (allergen) {
-        var from = record.contains_detail[allergen] || [];
-        html.push('<li class="out-item"><span class="pill allergen">' + esc(allergen) + '</span>' +
-          '<span class="out-from">from ' + esc(from.join(', ')) + '</span></li>');
-      });
-      html.push('</ul>');
-    } else {
-      html.push('<p class="out-none">Nothing to declare.</p>');
+    if (v) {
+      html.push(section('CROSS-CONTACT REVIEW', '<p>' + esc(v.status) + '</p>' + '<p>Potential contact allergens: ' + esc(o.contact_allergens.join(', ') || 'None identified by this review') + '</p>' + list((v.problems || []).map(function(i) { return row(i.type || 'BLOCKER',explain(i),'prob'); }).concat((v.warnings || []).map(function(i) { return row(i.type || 'WARNING',explain(i)); })))));
     }
-    if (record.advisory.length && !record.contains.length) {
-      html.push('<p class="out-note">Cross-contact never joins the Contains statement (FDA D.8).</p>');
-    }
-    html.push('</div>');
-
-    /* hidden allergens */
-    html.push('<div class="out-sec"><p class="out-h"><span class="n">HIDDEN</span>allergens the ingredient name does not reveal</p>');
-    if (record.hidden.length) {
-      html.push('<ul class="out-list">');
-      record.hidden.forEach(function (item) {
-        html.push('<li class="out-item"><span class="pill allergen">' + esc(item.allergen) + '</span>' +
-          '<span class="t">hidden inside &ldquo;' + esc(item['in']) + '&rdquo;</span>');
-        if (item.evidence && item.evidence.length) html.push(evidenceBlock(item.evidence));
-        html.push('</li>');
-      });
-      html.push('</ul>');
-    } else {
-      html.push('<p class="out-none">Every allergen is named on the ingredient list.</p>');
-    }
-    html.push('</div>');
-
-    /* cross-contact */
-    html.push('<div class="out-sec"><p class="out-h"><span class="n">CROSS-CONTACT</span>shared equipment, read as data</p>');
-    if (record.cross_contact.length) {
-      html.push('<ul class="out-list">');
-      record.cross_contact.forEach(function (risk) {
-        html.push('<li class="out-item"><span class="pill cc">' + esc(risk.allergens.join(', ')) + '</span>' +
-          '<span class="t">via &ldquo;' + esc(risk.phrase) + '&rdquo; in a ' + esc(risk.where) + '</span>' +
-          '<p class="out-say">' + esc(risk.sentence) + '</p></li>');
-      });
-      html.push('</ul>');
-    } else {
-      html.push('<p class="out-none">No shared-equipment phrase in the steps or notes.</p>');
-    }
-    html.push('</div>');
-
-    /* the advisory line */
-    html.push('<div class="out-sec"><p class="out-h"><span class="n">ADVISORY</span>kept apart from Contains</p>');
-    if (record.advisory.length) {
-      html.push('<ul class="out-list">');
-      record.advisory.forEach(function (allergen) {
-        html.push('<li class="out-item"><span class="pill cc">' + esc(allergen) + '</span>' +
-          '<span class="out-from">needs a &ldquo;may contain&rdquo; line</span></li>');
-      });
-      html.push('</ul>');
-    } else {
-      html.push('<p class="out-none">No advisory line needed.</p>');
-    }
-    html.push('</div>');
-
-    /* what the lookup said, ingredient by ingredient */
-    html.push('<div class="out-sec"><p class="out-h"><span class="n">SCAN</span>lookup_allergen(), ingredient by ingredient</p><ul class="scan">');
-    scanIngredients(recipe).forEach(function (row) {
-      html.push('<li><span class="pill ' + pillClass(row.status) + '">' + esc(row.status) + '</span>' +
-        '<span class="nm">' + esc(row.name) + '</span><span class="say">' + esc(row.say) + '</span></li>');
-    });
-    html.push('</ul></div>');
-
+    if (success) {
+      html.push(section('DRAFT LABEL', '<p><b>' + esc(l.allergen_statement) + '</b></p><p>' + esc(l.preparation_warning) + '</p><p class="out-note">' + esc(l.disclaimer) + '</p>'));
+    } else html.push(section('LABEL', '<p>No approved draft was produced.</p>'));
     $('benchOut').innerHTML = html.join('');
-    $('benchWho').textContent = record.recipe;
+    $('benchWho').textContent = n ? n.name : 'pipeline record';
   }
-
-  function showEmpty() {
-    $('benchOut').innerHTML =
-      '<div class="out-empty"><b>The bench is clear.</b>' +
-      'Type an ingredient above, or load one of the test questions, and the record lands here.</div>';
-    $('benchWho').textContent = 'waiting';
-  }
-
   function showMessage(title, body) {
     $('benchOut').innerHTML = '<div class="out-empty"><b>' + esc(title) + '</b>' + esc(body) + '</div>';
     $('benchWho').textContent = 'waiting';
   }
-
-  function run() {
-    var text = $('benchInput').value;
-    if (!text.trim()) { showEmpty(); return; }
-    var recipe = parseRecipe(text);
-    if (!recipe.ingredients.length) {
-      showMessage('No ingredients found', 'Add at least one ingredient line, one per line.');
-      return;
+  var busy = false;
+  async function run() {
+    if (busy) return;
+    var recipe = $('benchInput').value;
+    if (!recipe.trim()) { showMessage('Empty recipe','Enter a recipe or select a test question.'); return; }
+    if (location.protocol === 'file:') { showMessage('Start the Python server','Run python server.py in VS Code and open http://127.0.0.1:8000/'); return; }
+    busy = true;
+    $('benchRun').disabled = $('benchClear').disabled = true;
+    document.querySelectorAll('.chip').forEach(function(b){b.disabled=true;});
+    showMessage('Running the pipeline','Waiting for the agents and verification…');
+    try {
+      var response = await fetch('/api/evaluate', {method:'POST', headers:{'Content-Type':'application/json'},body:JSON.stringify({recipe:recipe})});
+      var payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Request failed');
+      render(payload);
+    } catch(err) {
+      showMessage('Run failed — no draft approved', 'Check the Python terminal and server. ' + err.message);
+    } finally {
+      busy = false;
+      $('benchRun').disabled = $('benchClear').disabled = false;
+      document.querySelectorAll('.chip').forEach(function(b){b.disabled=false;});
     }
-    render(reviewRecipe(recipe), recipe);
   }
-
-  function load(recipe) {
-    $('benchInput').value = recipeToText(recipe);
-    run();
-    var record = document.querySelector('.bench-out');
-    if (record && window.matchMedia('(max-width: 919px)').matches) {
-      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      record.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-    }
+  function chip(number,label,recipe) {
+    var b = document.createElement('button');
+    b.type='button'; b.className='chip';
+    b.innerHTML='<span class="n">'+esc(number)+'</span><span>'+esc(label)+'</span>';
+    b.addEventListener('click',function(){
+      if (!busy) { $('benchInput').value=recipeToText(recipe); showMessage('Recipe loaded','Click Run full pipeline to evaluate.'); }
+    });
+    return b;
   }
-
-  function chip(number, label, recipe) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'chip';
-    button.innerHTML = '<span class="n">' + esc(number) + '</span><span>' + esc(label) + '</span>';
-    button.addEventListener('click', function () { load(recipe); });
-    return button;
-  }
-
   function start() {
-    var questBox = $('benchQuests');
-    RECIPES.forEach(function (recipe, at) {
-      questBox.appendChild(chip(String(at + 1).padStart(2, '0'), recipe.name, recipe));
-    });
-
-    var edgeBox = $('benchEdges');
-    EDGES.forEach(function (edge, at) {
-      edgeBox.appendChild(chip('E' + (at + 1), edge.label, edge.recipe));
-    });
-
-    $('benchRun').addEventListener('click', run);
-    $('benchClear').addEventListener('click', function () {
-      $('benchInput').value = '';
-      showEmpty();
-      $('benchInput').focus();
-    });
-    $('benchInput').addEventListener('keydown', function (event) {
-      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-        event.preventDefault();
-        run();
-      }
-    });
-
-    /* open on the first test question so the bench is never empty */
-    load(RECIPES[0]);
+    RECIPES.forEach(function(r,i){$('benchQuests').appendChild(chip(String(i+1).padStart(2,'0'),r.name,r));});
+    EDGES.forEach(function(e,i){$('benchEdges').appendChild(chip('E'+(i+1),e.label,e.recipe));});
+    $('benchRun').addEventListener('click',run);
+    $('benchClear').addEventListener('click',function(){ $('benchInput').value=''; showMessage('Bench cleared','Enter a recipe to get started.'); });
+    $('benchInput').addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}});
+    $('benchInput').value=recipeToText(RECIPES[0]);
+    showMessage('Ready to run','Select a case or edit the recipe, then click Run full pipeline.');
+    if(location.protocol==='file:') { $('benchMode').textContent='Server required: python server.py'; return; }
+    fetch('/api/status').then(function(r){if(!r.ok)throw new Error();return r.json();}).then(function(s){
+      $('benchMode').textContent=s.mode==='live_gemini'?'LIVE GEMINI — local Python pipeline':'OFFLINE TEST MODE — no live Gemini';
+    }).catch(function(){ $('benchMode').textContent='Backend unavailable — start python server.py'; });
   }
-
-  /* exposed so the page can be tested against the Python from the outside */
-  window.KitchenBench = {
-    lookupAllergen: lookupAllergen,
-    reviewRecipe: reviewRecipe,
-    labelGate: labelGate,
-    parseRecipe: parseRecipe,
-    recipeToText: recipeToText,
-    recipes: RECIPES,
-    edges: EDGES
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
-  } else {
-    start();
-  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
 </script>

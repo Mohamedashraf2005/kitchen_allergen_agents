@@ -1,0 +1,4 @@
+OFFLINE: Gemini response test double; real Researcher, Reviewer, Writer and local lookup
+PASS | Soy sauce rice     | COMPLETED | Contains: soy, wheat.
+PASS | Peanut noodles     | HALTED | BLOCKED_UNTRUSTED
+Full pipeline checkpoints: 2/2 | mode: mock_gemini

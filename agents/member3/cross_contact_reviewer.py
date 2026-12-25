@@ -29,9 +29,9 @@ import json
 import re
 from pathlib import Path
 
-from lookup import lookup_allergen
+from src.lookup import lookup_allergen
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).resolve().parents[2] / "data" / "corpus"
 TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))
 
 # Phrases that mean allergens can reach the dish from shared equipment.
@@ -105,7 +105,7 @@ def _problem(kind, where, detail, evidence=""):
     return {"type": kind, "where": where, "detail": detail, "evidence": evidence}
 
 
-def review_recipe(recipe):
+def review_recipe(recipe, research_result=None):
     """Run both checks on one recipe and return the review record.
 
     Accepts the raw recipes.json shape (name, ingredients, steps, notes) and the
@@ -120,12 +120,22 @@ def review_recipe(recipe):
     cross_contact = []    # the individual risk sentences
     has_advisory = False
 
+    research_by_name = {r["ingredient"]: r for r in (research_result or {}).get("ingredient_risks", [])}
+
     # --- 1. Ingredients -----------------------------------------------------
     for ingredient in recipe.get("ingredients", []):
         ingredient_name = ingredient["name"]
-        status, fields = _split_answer(lookup_allergen(ingredient_name))
+        if research_result is not None:
+            item = research_by_name.get(ingredient_name)
+            if item is None:
+                problems.append(_problem("MISSING_RESEARCH", ingredient_name, "No research finding for this ingredient."))
+                continue
+            status, fields, evidence = item["status"], item, item["evidence"]
+        else:
+            answer = lookup_allergen(ingredient_name)
+            status, fields = _split_answer(answer)
+            evidence = answer.splitlines()[1:]
         found = fields.get("allergens", [])
-        evidence = lookup_allergen(ingredient_name).splitlines()[1:]
 
         if status in ("FOUND", "NONE"):
             for allergen in found:
@@ -153,6 +163,19 @@ def review_recipe(recipe):
                 "MISSING_QUANTITY", ingredient_name,
                 f'"{ingredient_name}" has no quantity, so its weight is unknown '
                 f'(the RecipeNormalizer flags this; it is not estimated here).'))
+
+    # Integrated Normalizer quarantines notes and forwards only typed facts.
+    for contact in recipe.get("cross_contact", []):
+        equipment, ingredient = contact["equipment"], contact["ingredient"]
+        status, fields = _split_answer(lookup_allergen(f"shared {equipment} with {ingredient}"))
+        named = fields.get("allergens", []) or ["unclear"]
+        cross_contact.append({"where":"structured contact", "phrase":f"shared {equipment}",
+                              "sentence":f"Shared {equipment} with {ingredient}", "allergens":sorted(named)})
+        for allergen in named:
+            advisory.setdefault(allergen, set()).add("structured contact")
+        # No raw-note approval survives normalization. Require human review.
+        problems.append(_problem("STRUCTURED_CONTACT_REVIEW", "cross_contact",
+                                 f"Shared {equipment} with {ingredient} requires review."))
 
     # --- 2. Steps and notes -------------------------------------------------
     texts = [("step", step) for step in recipe.get("steps", [])]
@@ -250,3 +273,19 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+class CrossContactReviewer:
+    def run(self, normalized_record, research_result, max_steps=8):
+        if max_steps < 1:
+            raise ValueError("Review budget exhausted")
+        result = review_recipe(normalized_record, research_result)
+        # Derive gate from actual review, not a synthetic success.
+        result["status"] = result["verdict"]
+        result["approved_prep_warnings"] = []
+        result["unresolved_allergen_flags"] = [p["type"] for p in result["problems"]]
+        if set(result["contains"]) != set(research_result.get("confirmed_allergens", [])):
+            result["status"] = result["verdict"] = "PROBLEMS"
+            result["problems"].append(_problem("RESEARCH_REVIEW_MISMATCH", "ingredients", "Research and review disagree."))
+            result["unresolved_allergen_flags"].append("RESEARCH_REVIEW_MISMATCH")
+        return result

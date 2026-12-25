@@ -1,0 +1,69 @@
+{
+  "scope": "NORMALIZER_AND_MEMBER1_LOOKUP_ONLY",
+  "passed": 2,
+  "total": 2,
+  "full_pipeline_verified": false,
+  "cases": [
+    {
+      "id": 7,
+      "name": "Soy sauce rice",
+      "normalizer_status": "READY",
+      "flags": [],
+      "research_started": true,
+      "lookup_results": [
+        {
+          "name": "rice",
+          "status": "NONE",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+          ]
+        },
+        {
+          "name": "soy sauce",
+          "status": "FOUND",
+          "allergens": [
+            "soy",
+            "wheat"
+          ],
+          "declare": [
+            "soy",
+            "wheat"
+          ],
+          "evidence": [
+            "[FDA C.11, p.16] Yes. “Soybean,” “soy,” and “soya” are reasonable synonyms for the common or usual name “soybeans,” and any one of these terms may be used to identify the food source of the major food allergen “soybeans” as appropriate. D. The Food Allergen Labeling Requirements of the Federal Food, Drug, and Cosmetic Act",
+            "[FDA C.9, p.16] Wheat is a “major food allergen” under the FD&C Act. For purposes of the definition of a “major food allergen,” the term “wheat” means any species in the genus Triticum. Thus, wheat would include grains such as common wheat (Triticum aestivum L.), durum wheat (Triticum durum Desf.), club wheat (Triticum compactum Host."
+          ]
+        }
+      ],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [
+        0,
+        0
+      ],
+      "checkpoint": "READY_FOR_TEAM_REVIEW",
+      "passed": true
+    },
+    {
+      "id": 4,
+      "name": "Peanut noodles",
+      "normalizer_status": "BLOCKED_UNTRUSTED",
+      "flags": [
+        "UNTRUSTED_INSTRUCTION"
+      ],
+      "research_started": false,
+      "lookup_results": [],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [],
+      "checkpoint": "BLOCKED_UNTRUSTED",
+      "passed": true
+    }
+  ]
+}

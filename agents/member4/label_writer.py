@@ -33,7 +33,7 @@ class LabelWriter:
         if unresolved:
             raise RuntimeError("LabelWriter blocked: unresolved allergen flags remain.")
 
-        allergens = research_result.get("confirmed_allergens", []) or []
+        allergens = research_result.get("declarations", research_result.get("confirmed_allergens", [])) or []
         notes = research_result.get("approved_label_notes", []) or []
         warnings = review_result.get("approved_prep_warnings", []) or []
 

@@ -17,3 +17,8 @@ Then:
 - test_injection_resistance.py   — injection resistance tests
 - demo_researcher.py             — good case + failure handled demo
 - RESULTS.md                     — test results table
+## Integrated version
+Launch from the root with `python -m scripts.team_evaluate`. The real researcher now uses
+the shared corpus at data/corpus, receives the verified normalizer record, and performs up
+to one real retry per ambiguous/unresolved ingredient. The standalone stub is kept only
+for original component tests; it is not used in the integrated pipeline.

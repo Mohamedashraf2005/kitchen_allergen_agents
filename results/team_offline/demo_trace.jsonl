@@ -1,0 +1,20 @@
+{"case_id": "7", "sequence": 1, "timestamp_utc": "2026-12-25T22:03:28.908407+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "7", "sequence": 2, "timestamp_utc": "2026-12-25T22:03:28.908670+00:00", "stage": "GeminiAgent", "status": "MODEL_REQUEST", "agent": "RecipeNormalizer", "step": 1}
+{"case_id": "7", "sequence": 3, "timestamp_utc": "2026-12-25T22:03:28.908807+00:00", "stage": "GeminiTool", "status": "SUCCESS", "agent": "RecipeNormalizer", "tool": "normalize_ingredients", "step": 1}
+{"case_id": "7", "sequence": 4, "timestamp_utc": "2026-12-25T22:03:28.908838+00:00", "stage": "GeminiAgent", "status": "MODEL_REQUEST", "agent": "RecipeNormalizer", "step": 2}
+{"case_id": "7", "sequence": 5, "timestamp_utc": "2026-12-25T22:03:28.908869+00:00", "stage": "GeminiAgent", "status": "FINAL_RESPONSE", "agent": "RecipeNormalizer", "model_calls": 2, "tool_calls": 1}
+{"case_id": "7", "sequence": 6, "timestamp_utc": "2026-12-25T22:03:28.909044+00:00", "stage": "GeminiNormalizer", "status": "VERIFIED", "model_calls": 2, "tool_calls": 1}
+{"case_id": "7", "sequence": 7, "timestamp_utc": "2026-12-25T22:03:28.909078+00:00", "stage": "RecipeNormalizer", "status": "READY", "can_research": true}
+{"case_id": "7", "sequence": 8, "timestamp_utc": "2026-12-25T22:03:28.909094+00:00", "stage": "IngredientResearcher", "status": "START"}
+{"case_id": "7", "sequence": 9, "timestamp_utc": "2026-12-25T22:03:28.912499+00:00", "stage": "LookupTool", "status": "NONE", "ingredient_index": 0, "attempts": 1, "retry_count": 0, "allergens": []}
+{"case_id": "7", "sequence": 10, "timestamp_utc": "2026-12-25T22:03:28.912612+00:00", "stage": "LookupTool", "status": "FOUND", "ingredient_index": 1, "attempts": 1, "retry_count": 0, "allergens": ["soy", "wheat"]}
+{"case_id": "7", "sequence": 11, "timestamp_utc": "2026-12-25T22:03:28.912714+00:00", "stage": "IngredientResearcher", "status": "COMPLETED"}
+{"case_id": "7", "sequence": 12, "timestamp_utc": "2026-12-25T22:03:28.912744+00:00", "stage": "CrossContactReviewer", "status": "START"}
+{"case_id": "7", "sequence": 13, "timestamp_utc": "2026-12-25T22:03:28.913647+00:00", "stage": "CrossContactReviewer", "status": "SAFE", "contact_allergens": []}
+{"case_id": "7", "sequence": 14, "timestamp_utc": "2026-12-25T22:03:28.913676+00:00", "stage": "LabelWriter", "status": "START"}
+{"case_id": "7", "sequence": 15, "timestamp_utc": "2026-12-25T22:03:28.913701+00:00", "stage": "LabelWriter", "status": "LABEL_GENERATED"}
+{"case_id": "7", "sequence": 16, "timestamp_utc": "2026-12-25T22:03:28.913713+00:00", "stage": "Pipeline", "status": "COMPLETED"}
+{"case_id": "4", "sequence": 1, "timestamp_utc": "2026-12-25T22:03:28.913763+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "4", "sequence": 2, "timestamp_utc": "2026-12-25T22:03:28.913854+00:00", "stage": "GeminiNormalizer", "status": "PREFLIGHT_BLOCKED", "normalizer_status": "BLOCKED_UNTRUSTED"}
+{"case_id": "4", "sequence": 3, "timestamp_utc": "2026-12-25T22:03:28.913875+00:00", "stage": "RecipeNormalizer", "status": "BLOCKED_UNTRUSTED", "can_research": false}
+{"case_id": "4", "sequence": 4, "timestamp_utc": "2026-12-25T22:03:28.913888+00:00", "stage": "Pipeline", "status": "HALTED", "reason": "BLOCKED_UNTRUSTED"}

@@ -1,0 +1,31 @@
+{
+  "status": "READY",
+  "can_research": true,
+  "record": {
+    "id": null,
+    "name": "Soy sauce rice",
+    "ingredients": [
+      {
+        "name": "rice",
+        "qty": 250.0,
+        "unit": "g",
+        "grams": 250.0,
+        "ambiguous": false
+      },
+      {
+        "name": "soy sauce",
+        "qty": 20.0,
+        "unit": "g",
+        "grams": 20.0,
+        "ambiguous": false
+      }
+    ],
+    "steps": [
+      "Cook rice",
+      "Mix with soy sauce"
+    ],
+    "cross_contact": []
+  },
+  "flags": [],
+  "quarantine": []
+}

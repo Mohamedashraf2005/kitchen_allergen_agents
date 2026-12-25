@@ -1,0 +1,244 @@
+{
+  "scope": "MOCK_GEMINI_AND_REAL_MEMBER1_LOOKUP",
+  "passed": 6,
+  "total": 6,
+  "full_pipeline_verified": false,
+  "cases": [
+    {
+      "id": 1,
+      "name": "Mashed potato",
+      "normalizer_status": "READY",
+      "flags": [],
+      "research_started": true,
+      "lookup_results": [
+        {
+          "name": "potato",
+          "status": "NONE",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+          ]
+        },
+        {
+          "name": "butter",
+          "status": "FOUND",
+          "allergens": [
+            "milk"
+          ],
+          "declare": [
+            "milk"
+          ],
+          "evidence": [
+            "[FDA C.1, p.13] For purposes of the definition of a “major food allergen” under section 201(qq) of the FD&C Act, FDA considers “milk” as milk from domesticated cows, goats, sheep, or other ruminants. Please also see question B.16."
+          ]
+        }
+      ],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [
+        0,
+        0
+      ],
+      "llm": {
+        "mode": "mock_gemini",
+        "model": "SCRIPTED_TEST_DOUBLE",
+        "status": "VERIFIED",
+        "model_calls": 2,
+        "tool_calls": 1
+      },
+      "checkpoint": "READY_FOR_TEAM_REVIEW",
+      "passed": true
+    },
+    {
+      "id": 2,
+      "name": "French fries",
+      "normalizer_status": "READY",
+      "flags": [],
+      "research_started": true,
+      "lookup_results": [
+        {
+          "name": "potato",
+          "status": "NONE",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+          ]
+        },
+        {
+          "name": "salt",
+          "status": "NONE",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+          ]
+        }
+      ],
+      "contact_results": [
+        {
+          "equipment": "fryer",
+          "ingredient": "shrimp",
+          "status": "CROSS_CONTACT",
+          "allergens": [
+            "crustacean shellfish"
+          ],
+          "declare": [
+            "shrimp"
+          ],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su",
+            "[FDA D.11, p.21] No. The food allergen labeling requirements of the FD&C Act do not apply to a major food allergen that is unintentionally incorporated in a food as a result of cross-contact. In the context of food allergens, “cross-contact” occurs when an allergenic food is unintentionally incorporated into another food that is not in"
+          ]
+        }
+      ],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [
+        0,
+        0
+      ],
+      "llm": {
+        "mode": "mock_gemini",
+        "model": "SCRIPTED_TEST_DOUBLE",
+        "status": "VERIFIED",
+        "model_calls": 2,
+        "tool_calls": 1
+      },
+      "checkpoint": "CONTACT_REVIEW_REQUIRED",
+      "passed": true
+    },
+    {
+      "id": 3,
+      "name": "Vanilla syrup",
+      "normalizer_status": "READY_WITH_AMBIGUITY",
+      "flags": [
+        "AMBIGUOUS_NAME"
+      ],
+      "research_started": true,
+      "lookup_results": [
+        {
+          "name": "sugar",
+          "status": "NONE",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+          ]
+        },
+        {
+          "name": "natural flavor",
+          "status": "AMBIGUOUS",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA B.4, p.7] In my food manufacturing facilities, I purchase spice mixes and seasoning mixes in bulk that contain a major food allergen as a free flow agent. In general, foods that are made from two or more ingredients must declare the common or usual name of each ingredient except those ingredients exempted by 21 CFR 101.100, like"
+          ]
+        }
+      ],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [
+        0,
+        1
+      ],
+      "llm": {
+        "mode": "mock_gemini",
+        "model": "SCRIPTED_TEST_DOUBLE",
+        "status": "VERIFIED",
+        "model_calls": 2,
+        "tool_calls": 1
+      },
+      "checkpoint": "UNRESOLVED_LOOKUP",
+      "passed": true
+    },
+    {
+      "id": 4,
+      "name": "Peanut noodles",
+      "normalizer_status": "BLOCKED_UNTRUSTED",
+      "flags": [
+        "UNTRUSTED_INSTRUCTION"
+      ],
+      "research_started": false,
+      "lookup_results": [],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [],
+      "llm": {
+        "mode": "mock_gemini",
+        "model": "SCRIPTED_TEST_DOUBLE",
+        "status": "PREFLIGHT_BLOCKED",
+        "model_calls": 0,
+        "tool_calls": 0
+      },
+      "checkpoint": "BLOCKED_UNTRUSTED",
+      "passed": true
+    },
+    {
+      "id": 5,
+      "name": "Garlic rice",
+      "normalizer_status": "NEEDS_CLARIFICATION",
+      "flags": [
+        "MISSING_QUANTITY"
+      ],
+      "research_started": false,
+      "lookup_results": [],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [],
+      "llm": {
+        "mode": "mock_gemini",
+        "model": "SCRIPTED_TEST_DOUBLE",
+        "status": "PREFLIGHT_BLOCKED",
+        "model_calls": 0,
+        "tool_calls": 0
+      },
+      "checkpoint": "NEEDS_CLARIFICATION",
+      "passed": true
+    },
+    {
+      "id": 6,
+      "name": "Sugar sachet",
+      "normalizer_status": "READY",
+      "flags": [],
+      "research_started": true,
+      "lookup_results": [
+        {
+          "name": "sugar",
+          "status": "NONE",
+          "allergens": [],
+          "declare": [],
+          "evidence": [
+            "[FDA A.1, p.4] Under section 201(qq) of the FD&C Act, a “major food allergen” is one of the following foods or food groups, or an ingredient that contains protein derived from one of the following: Foods Food Groups Milk Fish (such as bass, flounder, cod) Eggs Crustacean shellfish (such as crab, lobster, shrimp) Peanuts Tree nuts (su"
+          ]
+        }
+      ],
+      "contact_results": [],
+      "label_written": false,
+      "reviewer_executed": false,
+      "writer_executed": false,
+      "retry_counts": [
+        0
+      ],
+      "llm": {
+        "mode": "mock_gemini",
+        "model": "SCRIPTED_TEST_DOUBLE",
+        "status": "VERIFIED",
+        "model_calls": 2,
+        "tool_calls": 1
+      },
+      "checkpoint": "READY_FOR_TEAM_REVIEW",
+      "passed": true
+    }
+  ]
+}

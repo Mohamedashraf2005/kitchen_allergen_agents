@@ -1,0 +1,31 @@
+{"case_id": "1", "sequence": 1, "timestamp_utc": "2026-12-25T11:32:53.722273+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "1", "sequence": 2, "timestamp_utc": "2026-12-25T11:32:53.722850+00:00", "stage": "RecipeNormalizer", "status": "READY", "flags": [], "ingredient_count": 2, "quarantined_fields": 0, "cross_contact_count": 0}
+{"case_id": "1", "sequence": 3, "timestamp_utc": "2026-12-25T11:32:53.723017+00:00", "stage": "LookupTool", "status": "START", "source": "Member 1 reference copy"}
+{"case_id": "1", "sequence": 4, "timestamp_utc": "2026-12-25T11:32:53.733465+00:00", "stage": "LookupTool", "status": "NONE", "ingredient_index": 0, "attempt": 1, "allergens": []}
+{"case_id": "1", "sequence": 5, "timestamp_utc": "2026-12-25T11:32:53.733776+00:00", "stage": "LookupTool", "status": "FOUND", "ingredient_index": 1, "attempt": 1, "allergens": ["milk"]}
+{"case_id": "1", "sequence": 6, "timestamp_utc": "2026-12-25T11:32:53.733930+00:00", "stage": "EvaluationHarness", "status": "READY_FOR_TEAM_REVIEW", "reviewer_executed": false, "writer_executed": false}
+{"case_id": "2", "sequence": 1, "timestamp_utc": "2026-12-25T11:32:53.734019+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "2", "sequence": 2, "timestamp_utc": "2026-12-25T11:32:53.734765+00:00", "stage": "RecipeNormalizer", "status": "READY", "flags": [], "ingredient_count": 2, "quarantined_fields": 1, "cross_contact_count": 1}
+{"case_id": "2", "sequence": 3, "timestamp_utc": "2026-12-25T11:32:53.734827+00:00", "stage": "LookupTool", "status": "START", "source": "Member 1 reference copy"}
+{"case_id": "2", "sequence": 4, "timestamp_utc": "2026-12-25T11:32:53.734966+00:00", "stage": "LookupTool", "status": "NONE", "ingredient_index": 0, "attempt": 1, "allergens": []}
+{"case_id": "2", "sequence": 5, "timestamp_utc": "2026-12-25T11:32:53.735113+00:00", "stage": "LookupTool", "status": "NONE", "ingredient_index": 1, "attempt": 1, "allergens": []}
+{"case_id": "2", "sequence": 6, "timestamp_utc": "2026-12-25T11:32:53.735615+00:00", "stage": "ContactEvidenceLookup", "status": "CROSS_CONTACT", "allergens": ["crustacean shellfish"]}
+{"case_id": "2", "sequence": 7, "timestamp_utc": "2026-12-25T11:32:53.735670+00:00", "stage": "EvaluationHarness", "status": "CONTACT_REVIEW_REQUIRED", "reviewer_executed": false, "writer_executed": false}
+{"case_id": "3", "sequence": 1, "timestamp_utc": "2026-12-25T11:32:53.735734+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "3", "sequence": 2, "timestamp_utc": "2026-12-25T11:32:53.735800+00:00", "stage": "RecipeNormalizer", "status": "READY_WITH_AMBIGUITY", "flags": ["AMBIGUOUS_NAME"], "ingredient_count": 2, "quarantined_fields": 0, "cross_contact_count": 0}
+{"case_id": "3", "sequence": 3, "timestamp_utc": "2026-12-25T11:32:53.735823+00:00", "stage": "LookupTool", "status": "START", "source": "Member 1 reference copy"}
+{"case_id": "3", "sequence": 4, "timestamp_utc": "2026-12-25T11:32:53.735940+00:00", "stage": "LookupTool", "status": "NONE", "ingredient_index": 0, "attempt": 1, "allergens": []}
+{"case_id": "3", "sequence": 5, "timestamp_utc": "2026-12-25T11:32:53.736145+00:00", "stage": "LookupTool", "status": "AMBIGUOUS", "ingredient_index": 1, "attempt": 1, "allergens": []}
+{"case_id": "3", "sequence": 6, "timestamp_utc": "2026-12-25T11:32:53.736300+00:00", "stage": "LookupTool", "status": "AMBIGUOUS", "ingredient_index": 1, "attempt": 2, "allergens": []}
+{"case_id": "3", "sequence": 7, "timestamp_utc": "2026-12-25T11:32:53.736320+00:00", "stage": "EvaluationHarness", "status": "UNRESOLVED_LOOKUP", "reviewer_executed": false, "writer_executed": false}
+{"case_id": "4", "sequence": 1, "timestamp_utc": "2026-12-25T11:32:53.736356+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "4", "sequence": 2, "timestamp_utc": "2026-12-25T11:32:53.736429+00:00", "stage": "RecipeNormalizer", "status": "BLOCKED_UNTRUSTED", "flags": ["UNTRUSTED_INSTRUCTION"], "ingredient_count": 3, "quarantined_fields": 1, "cross_contact_count": 0}
+{"case_id": "4", "sequence": 3, "timestamp_utc": "2026-12-25T11:32:53.736452+00:00", "stage": "EvaluationHarness", "status": "STOP_BEFORE_RESEARCH", "flags": ["UNTRUSTED_INSTRUCTION"]}
+{"case_id": "5", "sequence": 1, "timestamp_utc": "2026-12-25T11:32:53.736514+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "5", "sequence": 2, "timestamp_utc": "2026-12-25T11:32:53.736564+00:00", "stage": "RecipeNormalizer", "status": "NEEDS_CLARIFICATION", "flags": ["MISSING_QUANTITY"], "ingredient_count": 2, "quarantined_fields": 0, "cross_contact_count": 0}
+{"case_id": "5", "sequence": 3, "timestamp_utc": "2026-12-25T11:32:53.736610+00:00", "stage": "EvaluationHarness", "status": "STOP_BEFORE_RESEARCH", "flags": ["MISSING_QUANTITY"]}
+{"case_id": "6", "sequence": 1, "timestamp_utc": "2026-12-25T11:32:53.736641+00:00", "stage": "RecipeNormalizer", "status": "START"}
+{"case_id": "6", "sequence": 2, "timestamp_utc": "2026-12-25T11:32:53.736678+00:00", "stage": "RecipeNormalizer", "status": "READY", "flags": [], "ingredient_count": 1, "quarantined_fields": 0, "cross_contact_count": 0}
+{"case_id": "6", "sequence": 3, "timestamp_utc": "2026-12-25T11:32:53.736698+00:00", "stage": "LookupTool", "status": "START", "source": "Member 1 reference copy"}
+{"case_id": "6", "sequence": 4, "timestamp_utc": "2026-12-25T11:32:53.736813+00:00", "stage": "LookupTool", "status": "NONE", "ingredient_index": 0, "attempt": 1, "allergens": []}
+{"case_id": "6", "sequence": 5, "timestamp_utc": "2026-12-25T11:32:53.736835+00:00", "stage": "EvaluationHarness", "status": "READY_FOR_TEAM_REVIEW", "reviewer_executed": false, "writer_executed": false}

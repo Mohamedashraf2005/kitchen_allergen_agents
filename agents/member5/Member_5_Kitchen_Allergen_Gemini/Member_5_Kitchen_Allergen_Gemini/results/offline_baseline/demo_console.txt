@@ -1,0 +1,5 @@
+PASS | Soy sauce rice     | READY_FOR_TEAM_REVIEW
+PASS | Peanut noodles     | BLOCKED_UNTRUSTED
+Component checkpoints: 2/2 | full pipeline: NOT RUN
+Good case: wheat/soy evidence found. Final label requires the teammate reviewer and writer.
+Failure: malicious note quarantined; no downstream lookup or label.

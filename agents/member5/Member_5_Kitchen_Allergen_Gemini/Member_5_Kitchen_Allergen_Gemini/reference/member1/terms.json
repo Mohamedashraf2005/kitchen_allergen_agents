@@ -1,0 +1,22 @@
+[
+ {"allergen": "milk", "section": "C.1", "terms": ["milk", "goat milk", "butter", "cheese", "cream", "yogurt", "whey", "casein", "sodium caseinate"]},
+ {"allergen": "milk", "section": "B.7", "terms": ["ghee", "lactose"]},
+ {"allergen": "eggs", "section": "C.3", "terms": ["egg", "duck egg", "egg yolk", "egg white", "albumen", "ovalbumin", "mayonnaise"]},
+ {"allergen": "fish", "section": "B.10", "specific": true, "terms": ["salmon", "tuna", "cod", "bass", "flounder", "trout", "tilapia", "mackerel", "grouper", "shark", "anchovy", "anchovies"]},
+ {"allergen": "crustacean shellfish", "section": "A.1", "specific": true, "terms": ["shrimp", "crab", "lobster"]},
+ {"allergen": "tree nuts", "section": "C.7", "specific": true, "terms": ["almond", "almond milk", "walnut", "black walnut", "california walnut", "brazil nut", "cashew", "hazelnut", "filbert", "heartnut", "macadamia", "pecan", "pine nut", "pinon nut", "pistachio"]},
+ {"allergen": "peanuts", "section": "A.1", "terms": ["peanut", "peanut butter"]},
+ {"allergen": "wheat", "section": "C.9", "terms": ["wheat", "wheat flour", "spelt", "semolina", "durum", "einkorn", "emmer", "khorasan", "triticale", "pasta", "breadcrumbs", "soy sauce"]},
+ {"allergen": "soy", "section": "C.11", "terms": ["soy", "soya", "soybean", "soybean oil", "soy sauce", "soy milk", "tofu"]},
+ {"allergen": "sesame", "section": "B.5", "terms": ["sesame", "sesame oil", "tahini"]},
+
+ {"status": "ambiguous", "section": "B.4", "terms": ["spice", "seasoning", "natural flavor", "flavor", "flour", "oil", "sauce", "broth", "lecithin", "pesto"]},
+ {"status": "ambiguous", "section": "C.5", "allergen": "fish", "terms": ["fish", "fish sauce", "worcestershire sauce"]},
+ {"status": "ambiguous", "section": "C.5", "allergen": "tree nuts", "terms": ["nut", "tree nut"]},
+ {"status": "ambiguous", "section": "D.9", "allergen": "peanuts", "terms": ["peanut oil"]},
+ {"status": "cross_contact", "section": "D.11", "terms": ["shared fryer", "same fryer", "shared oil", "shared equipment", "shared grill", "may contain"]},
+
+ {"status": "safe", "section": "B.9", "terms": ["oyster", "clam", "mussel", "scallop"]},
+ {"status": "safe", "section": "C.8", "terms": ["chestnut", "beechnut", "coconut", "coconut milk"]},
+ {"status": "safe", "section": "A.1", "terms": ["sugar", "salt", "water", "rice", "rice flour", "olive oil", "potato", "tomato", "onion", "garlic", "chicken", "beef", "cumin", "black pepper", "lemon juice", "cocoa butter", "cream of tartar", "nutmeg", "eggplant", "buckwheat", "water chestnut", "butternut squash"]}
+]

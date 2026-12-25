@@ -1,0 +1,2 @@
+# Python 3.10+; SDK needed only for live Gemini calls.
+google-genai==2.34.0

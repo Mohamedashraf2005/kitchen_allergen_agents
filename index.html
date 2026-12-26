@@ -1701,7 +1701,12 @@ function fact(title, text) {
 }
 function pretty(s) {return s.replaceAll('_',' ').toLowerCase();}
 function flags(r) {
-  return r.flags.map(f => [(mode==='groq'?f.code.replace(/^GEMINI_/,'GROQ_'):f.code)+' · '+(f.field==='gemini'&&mode==='groq'?'groq':f.field),help[f.code] || 'Check the highlighted field and run again.']);
+  return r.flags.map(f => {
+    const code = mode==='groq' ? f.code.replace(/^GEMINI_/,'GROQ_') : f.code;
+    const field = mode==='groq' && f.field==='gemini' ? 'groq' : f.field;
+    const suffix = f.http_status ? 'HTTP '+f.http_status : field;
+    return [code+' · '+suffix, f.hint || help[code] || 'Check the highlighted field and run again.'];
+  });
 }
 function mass(item) {
   return item.name + ' · ' + (item.grams == null ? 'mass unavailable' : item.grams+' g');
@@ -1713,7 +1718,7 @@ function summary(i) {
   if (i === 0) return [r.normalizer_status, n.ingredients.map(mass).join(', '),
     ...n.cross_contact.map(c => c.equipment+' shared with '+c.ingredient),
     r.quarantined_fields+' quarantined fields', ...flags(r).map(f=>f[0]),
-    r.llm && (r.llm.status+' · '+r.llm.model_calls+' model calls · '+r.llm.tool_calls+' tool calls')].filter(Boolean).join(' · ');
+    r.llm && ((r.llm.model||provider())+' · '+r.llm.status+' · '+r.llm.model_calls+' model calls · '+r.llm.tool_calls+' tool calls')].filter(Boolean).join(' · ');
   if (i === 1) return a.lookup_calls+' / '+r.budget.max_steps+' lookups · '+a.retry_counts.reduce((x,y)=>x+y,0)+' retries. '+
     a.ingredient_risks.map(row=>row.ingredient+' ('+row.status+')').join(', ');
   if (i === 2) return [v.verdict,...v.problems.map(p=>p.detail),
